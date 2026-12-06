@@ -10,10 +10,11 @@ const stats = [
   { parts: [{ n: 1 }], unit: 'clear quote', label: 'Before any work starts' },
 ];
 const badges = [
-  { icon: 'shield', text: `ABN-registered local business` },
+  // Only claim ABN registration once the ABN is confirmed (site.abnConfirmed).
+  { icon: 'shield', text: site.abnConfirmed ? 'ABN-registered local business' : 'Local Adelaide business' },
   { icon: 'clock', text: 'Same-day service, subject to availability' },
-  { icon: 'quote', text: 'Upfront, itemised pricing' },
-  { icon: 'check', text: 'Warranty on parts & labour' },
+  { icon: 'quote', text: 'Clear, upfront pricing' },
+  { icon: 'check', text: 'Parts & labour warranty available' },
 ];
 ---
 <section aria-label={`Why choose ${site.name}`} class="relative z-20 -mt-14 pb-6">
@@ -38,7 +39,7 @@ const badges = [
       <ul class="grid gap-x-6 gap-y-3 border-t border-ink-900/5 bg-paper/70 px-5 py-5 text-sm text-ink-700 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
         {badges.map((b) => (
           <li class="flex items-center gap-2.5">
-            <Icon name={b.icon} class="size-4 shrink-0 text-amber-600" strokeWidth={1.8} />
+            <Icon name={b.icon} class="size-4 shrink-0 text-amber-700" strokeWidth={1.8} />
             {b.text}
           </li>
         ))}

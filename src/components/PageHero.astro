@@ -2,6 +2,7 @@
 // Dark page header used by inner pages. Clears the fixed header (pt-32 / sm:pt-40).
 import { site } from '../data/site';
 import Icon from './Icon.astro';
+import { homeLink } from '../data/nav';
 
 interface Props {
   eyebrow?: string;
@@ -12,7 +13,7 @@ interface Props {
   cta?: boolean;
 }
 const { eyebrow, title, accent, lead, crumbs = [], cta = true } = Astro.props;
-const trail = [{ href: '/', label: 'Home' }, ...crumbs];
+const trail = [homeLink, ...crumbs];
 const current = (accent ? `${title} ${accent}` : title).replace(/[.,]$/, '');
 const crumbLd = {
   '@context': 'https://schema.org',
@@ -55,7 +56,7 @@ const crumbLd = {
           <a href={site.phone.href} class="btn btn-primary btn-shine">
             <Icon name="phone" class="size-5" strokeWidth={2} /><span>Call Now · {site.phone.display}</span>
           </a>
-          <a href="/contact#quote" class="btn btn-ghost">Get a Free Quote <Icon name="arrow" class="size-5" /></a>
+          <a href="/contact/#quote" class="btn btn-ghost">Get a Free Quote <Icon name="arrow" class="size-5" /></a>
         </div>
       )}
       <slot />

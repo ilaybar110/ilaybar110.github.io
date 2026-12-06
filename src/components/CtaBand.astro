@@ -10,7 +10,7 @@ interface Props {
 const {
   title = 'Door stuck, noisy or off its tracks?',
   accent = "Let's get it moving.",
-  text = `Talk to a technician today. Open ${site.hours.summary}, plus ${site.emergency.summary}.`,
+  text = `Speak with our team today. Open ${site.hours.summary}, plus ${site.emergency.summary}.`,
 } = Astro.props;
 ---
 <section class="px-3 py-16 sm:px-5 sm:py-24">
@@ -30,7 +30,7 @@ const {
         <a href={site.phone.href} class="btn btn-primary btn-shine text-lg">
           <Icon name="phone" class="size-5" strokeWidth={2} /><span>Call {site.phone.display}</span>
         </a>
-        <a href="/contact#quote" class="btn btn-ghost text-lg">
+        <a href="/contact/#quote" class="btn btn-ghost text-lg">
           Get a Free Quote <Icon name="arrow" class="size-5" />
         </a>
       </div>

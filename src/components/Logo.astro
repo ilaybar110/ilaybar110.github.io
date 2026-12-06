@@ -1,14 +1,32 @@
----
-// Inline logo (no extra request, crisp at any size). Geometry lives in src/lib/brand.mjs.
-import { logoSvg, markFile } from '../lib/brand.mjs';
+﻿---
+// Official DR Garage logo. Sources live in src/assets/brand/ and are optimised by
+// astro:assets (resized WebP at 1x/2x) — never reference the raw PNGs directly.
+// `h` = the largest CSS height (px) the logo is displayed at; used to pick output size.
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import logoMark from '../assets/brand/logo-mark.png';
 
 interface Props {
   variant?: 'light' | 'dark';
   mark?: boolean;
+  h?: number;
   class?: string;
   id?: string;
+  loading?: 'eager' | 'lazy';
+  alt?: string; // pass "" when the parent link already has an aria-label
 }
-const { variant = 'light', mark = false, class: className = '', id = 'lg' } = Astro.props;
-const svg = mark ? markFile({ id, border: variant === 'dark' }) : logoSvg({ variant, id }).svg;
+const { mark = false, h = 56, class: className = '', loading = 'eager', alt = 'DR Garage' } = Astro.props;
+const src = mark ? logoMark : logo;
+const width = Math.round((src.width / src.height) * h);
 ---
-<span class:list={['inline-flex [&>svg]:h-full [&>svg]:w-auto', className]} set:html={svg} />
+<Image
+  src={src}
+  alt={alt}
+  width={width}
+  densities={[1, 2]}
+  format="webp"
+  quality={85}
+  loading={loading}
+  decoding="async"
+  class:list={['w-auto rounded-lg', className]}
+/>

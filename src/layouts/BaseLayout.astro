@@ -1,5 +1,10 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+// Self-hosted variable fonts (no third-party requests). font-display: swap is set
+// by @fontsource. The Latin Archivo file is preloaded because it paints the H1.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/archivo/wght.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { site } from '../data/site';
 import Header from '../components/Header.astro';
@@ -27,13 +32,13 @@ const business = {
   '@id': `${site.url}/#business`,
   name: site.name,
   slogan: site.tagline,
-  url: site.url,
-  logo: `${site.url}/logo.svg`,
+  url: `${site.url}/`,
+  logo: `${site.url}/logo.png`,
   image: `${site.url}/og-image.png`,
   telephone: site.phone.international,
   email: site.email,
-  taxID: site.abn,
-  priceRange: '$$',
+  // ABN only once the client has confirmed it (site.abnConfirmed).
+  ...(site.abnConfirmed ? { taxID: site.abn } : {}),
   address: {
     '@type': 'PostalAddress',
     addressLocality: site.city,
@@ -63,11 +68,18 @@ const business = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {/* Pre-launch: site.launched is false, so EVERY page is noindex, nofollow and the
+         preview URL never ends up in search results. Set launched: true in
+         src/data/site.ts on launch day; then only pages passing noindex stay hidden. */}
+    {!site.launched ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      noindex && <meta name="robots" content="noindex, follow" />
+    )}
     <meta name="theme-color" content="#070b14" />
     <meta name="generator" content={Astro.generator} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
@@ -84,26 +96,7 @@ const business = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts load without blocking first paint (display=swap; system fallback until ready). -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
-      />
-    </noscript>
+    <link rel="preload" as="font" type="font/woff2" href={archivoLatin} crossorigin />
 
     <script is:inline>
       // Enables the reveal animations in global.css. The client router swaps <html>

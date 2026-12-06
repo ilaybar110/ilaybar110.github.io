@@ -30,12 +30,13 @@ const pillars = [
     <div class="container-x">
       <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <SectionHeading
+          id="services-h"
           eyebrow="What we fix"
           title="Every part of your garage door,"
           accent="handled properly."
           lead="From a snapped spring to a motor that's given up, our technicians repair roller, sectional and tilt doors across Adelaide."
         />
-        <a href="/services" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
+        <a href="/services/" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
           All services <Icon name="arrow" class="size-4" />
         </a>
       </div>
@@ -79,7 +80,7 @@ const pillars = [
           accent="all of Adelaide."
           lead={`From the northern suburbs to the Hills, our technicians cover ${areaInline}.`}
         />
-        <a href="/service-areas" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
+        <a href="/service-areas/" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
           See all areas <Icon name="arrow" class="size-4" />
         </a>
       </div>
@@ -93,7 +94,7 @@ const pillars = [
     <div class="container-x grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-5">
         <SectionHeading eyebrow="FAQ" title="Questions," accent="answered straight." dark lead="The things Adelaide homeowners ask us most. Can't see yours? Just give us a call." />
-        <a href="/faq" data-reveal style="--reveal-i:3" class="btn btn-ghost mt-9">All FAQs <Icon name="arrow" class="size-4" /></a>
+        <a href="/faq/" data-reveal style="--reveal-i:3" class="btn btn-ghost mt-9">All FAQs <Icon name="arrow" class="size-4" /></a>
       </div>
       <div class="lg:col-span-7">
         <FaqAccordion items={faq.slice(0, 4)} dark openFirst />

@@ -2,13 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
-
-const links = [
-  { href: '/', label: 'Home' },
-  { href: '/services', label: 'Services' },
-  { href: '/service-areas', label: 'Service Areas' },
-  { href: '/contact', label: 'Contact' },
-];
+import { notFoundNav as links } from '../data/nav';
 ---
 <BaseLayout title="Page Not Found" description="This page doesn't exist. Head back to DR Garage for garage door repairs across Adelaide." noindex>
   <section class="grain relative isolate flex min-h-[90svh] items-center overflow-hidden bg-ink-950 pb-20 pt-32 text-white">

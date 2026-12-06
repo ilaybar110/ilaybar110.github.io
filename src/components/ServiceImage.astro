@@ -1,33 +1,54 @@
 ---
-// Shows the real photo if it exists in /public (e.g. public/images/services/<slug>.jpg),
+// Shows the service photo from src/assets/services/<slug>.jpg (optimised by astro:assets),
 // otherwise a designed placeholder: dark door-panel texture, amber floor light and the
-// service icon. To swap in a photo, drop the file at the path in services.ts and rebuild.
-import { photoExists } from '../lib/text';
+// service icon. To add a photo, drop <slug>.jpg into src/assets/services/ and rebuild.
+import { Picture } from 'astro:assets';
+import { servicePhoto } from '../lib/photos';
 import Icon from './Icon.astro';
 
 interface Props {
-  src: string;
+  slug: string;
   alt: string;
   icon: string;
   class?: string;
+  /** Above the fold: load eagerly with high priority. */
   eager?: boolean;
-  width?: number;
-  height?: number;
+  /** Purely decorative (e.g. inside a card whose link text already names the service). */
+  decorative?: boolean;
+  /** Responsive `sizes` hint for the layout slot the image fills. */
+  sizes?: string;
 }
-const { src, alt, icon, class: className = '', eager = false, width = 1200, height = 800 } = Astro.props;
-const hasPhoto = photoExists(src);
+const {
+  slug,
+  alt,
+  icon,
+  class: className = '',
+  eager = false,
+  decorative = false,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+} = Astro.props;
+const photo = servicePhoto(slug);
 ---
-{hasPhoto ? (
-  <img
-    src={src}
-    alt={alt}
-    width={width}
-    height={height}
+{photo ? (
+  <Picture
+    src={photo}
+    alt={decorative ? '' : alt}
+    formats={['avif', 'webp']}
+    widths={[480, 768, 1080, 1440].filter((w) => w <= photo.width).concat(photo.width < 480 ? [photo.width] : [])}
+    sizes={sizes}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}
     decoding="async"
+    pictureAttributes={{ class: 'contents' }}
     class:list={['h-full w-full object-cover', className]}
   />
+) : decorative ? (
+  <div aria-hidden="true" class:list={['door-pattern relative grid h-full w-full place-items-center overflow-hidden', className]}>
+    <div class="absolute inset-x-[12%] bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>
+    <span class="relative grid size-16 place-items-center rounded-2xl border border-white/15 bg-ink-950/60 text-amber-300 shadow-glow backdrop-blur-sm sm:size-20">
+      <Icon name={icon} class="size-8 sm:size-10" strokeWidth={1.4} />
+    </span>
+  </div>
 ) : (
   <div role="img" aria-label={alt} class:list={['door-pattern relative grid h-full w-full place-items-center overflow-hidden', className]}>
     <div aria-hidden="true" class="absolute inset-x-[12%] bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>

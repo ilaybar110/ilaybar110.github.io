@@ -15,7 +15,7 @@ export interface Service {
   included: string[];       // "What's included" bullets
   process: { title: string; text: string }[]; // 3–4 steps
   faqs: { q: string; a: string }[];           // 2–3 service-specific FAQs
-  image: string;            // placeholder path under /images/
+  // Photo: drop <slug>.jpg into src/assets/services/ (see the README there).
 }
 
 export const services: Service[] = [
@@ -81,7 +81,6 @@ export const services: Service[] = [
         a: 'Yes. Upload a photo with your enquiry and describe what’s happening. It helps us understand the problem and bring the right parts, although a proper diagnosis still needs an on-site inspection.',
       },
     ],
-    image: '/images/services/garage-door-repairs.jpg',
   },
 
   // 2. Spring Replacement
@@ -150,7 +149,6 @@ export const services: Service[] = [
         a: 'Yes. Roller doors use a spring-loaded drum rather than overhead torsion springs, and we can re-tension or repair these as well.',
       },
     ],
-    image: '/images/services/garage-door-spring-replacement.jpg',
   },
 
   // 3. Cable & Roller Repairs
@@ -215,7 +213,6 @@ export const services: Service[] = [
         a: 'Noise is often a sign of worn rollers, dry hinges or loose hardware. Replacing tired rollers and servicing the moving parts usually makes a noticeable difference.',
       },
     ],
-    image: '/images/services/cable-roller-repairs.jpg',
   },
 
   // 4. Motor / Opener Repair & Installation
@@ -284,7 +281,6 @@ export const services: Service[] = [
         a: 'Most openers have a manual release cord or lever that disconnects the door from the motor. We’ll show you where yours is and how to use it safely.',
       },
     ],
-    image: '/images/services/garage-door-motor-repair-installation.jpg',
   },
 
   // 5. Remote & Keypad Programming
@@ -345,7 +341,6 @@ export const services: Service[] = [
         a: 'Yes. We can clear the stored codes from your opener and reprogram only the remotes you still have, so a lost or stolen remote no longer works.',
       },
     ],
-    image: '/images/services/remote-keypad-programming.jpg',
   },
 
   // 6. Garage Door Servicing & Maintenance
@@ -406,7 +401,6 @@ export const services: Service[] = [
         a: 'Light lubrication of rollers and hinges is fine, but avoid adjusting springs or cables yourself. Ask your technician which products suit your door and we’ll point you in the right direction.',
       },
     ],
-    image: '/images/services/garage-door-servicing.jpg',
   },
 
   // 7. Emergency Garage Door Repairs
@@ -475,6 +469,5 @@ export const services: Service[] = [
         a: 'Yes. Even in an emergency, your technician will explain the fault and give you a clear quote before any repair work begins, so you can decide how to proceed.',
       },
     ],
-    image: '/images/services/emergency-garage-door-repairs.jpg',
   },
 ];

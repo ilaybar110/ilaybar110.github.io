@@ -1,27 +1,34 @@
 ---
 import type { Service } from '../data/services';
+import { serviceHref } from '../data/nav';
+import { servicePhoto } from '../lib/photos';
 import Icon from './Icon.astro';
 import ServiceImage from './ServiceImage.astro';
-import { photoExists } from '../lib/text';
 
 interface Props {
   service: Service;
   index?: number;
-  featured?: boolean;
 }
-const { service: s, index = 0, featured = false } = Astro.props;
-const hasPhoto = photoExists(s.image);
+const { service: s, index = 0 } = Astro.props;
+const hasPhoto = !!servicePhoto(s.slug);
 ---
-<div data-reveal style={`--reveal-i:${index % 4}`} class:list={['h-full', featured && 'sm:col-span-2']}>
+<div data-reveal style={`--reveal-i:${index % 4}`} class="h-full">
   <a
-    href={`/services/${s.slug}`}
+    href={serviceHref(s.slug)}
     data-tilt
     class="card-tilt group relative flex h-full flex-col overflow-hidden rounded-3xl border border-ink-900/[0.06] bg-white shadow-soft"
   >
-    <div class:list={['card-media relative overflow-hidden', featured ? 'aspect-[16/8]' : 'aspect-[16/7] sm:aspect-[16/10]']}>
-      <ServiceImage src={s.image} alt={s.title} icon={s.icon} />
+    <div class="card-media relative aspect-[16/7] overflow-hidden sm:aspect-[16/10]">
+      <!-- Decorative: the heading below already names the service in the link. -->
+      <ServiceImage
+        slug={s.slug}
+        alt={s.title}
+        icon={s.icon}
+        decorative
+        sizes="(min-width: 1280px) 19rem, (min-width: 640px) 50vw, 100vw"
+      />
       <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-ink-950/50 via-transparent to-transparent"></div>
-      {hasPhoto && <span class="absolute bottom-4 left-4 grid size-11 place-items-center rounded-xl border border-white/20 bg-ink-950/70 text-amber-300 backdrop-blur-md">
+      {hasPhoto && <span aria-hidden="true" class="absolute bottom-4 left-4 grid size-11 place-items-center rounded-xl border border-white/20 bg-ink-950/70 text-amber-300 backdrop-blur-md">
         <Icon name={s.icon} class="size-5" strokeWidth={1.7} />
       </span>}
     </div>
@@ -30,7 +37,7 @@ const hasPhoto = photoExists(s.image);
       <p class="mt-2.5 flex-1 text-[0.95rem] leading-relaxed text-steel-500">{s.excerpt}</p>
       <span class="mt-6 inline-flex items-center gap-2 font-display text-sm font-bold text-ink-900">
         Learn more
-        <Icon name="arrow" class="card-arrow size-4 text-amber-600" strokeWidth={2} />
+        <Icon name="arrow" class="card-arrow size-4 text-amber-700" strokeWidth={2} />
       </span>
     </div>
     <div aria-hidden="true" class="card-sheen pointer-events-none absolute inset-0 mix-blend-soft-light"></div>

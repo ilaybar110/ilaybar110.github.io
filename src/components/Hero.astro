@@ -2,7 +2,8 @@
 import { areaInline } from '../lib/text';
 // Home hero with the signature roll-up door. The H1 is plain HTML underneath the
 // door (crawlable and painted for LCP); the door is a decorative overlay that only
-// exists when JS is on, motion is allowed, and runs full-length once per session.
+// exists when JS is on and motion is allowed: full-length on the first Home visit of a
+// session, a quick 0.36s replay on later visits (including client-side navigations).
 import { site } from '../data/site';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
@@ -10,11 +11,14 @@ import Logo from './Logo.astro';
 const highlights = [
   'Clear quote before any work starts',
   'Same-day service when available',
-  'Parts & labour warranty',
+  'Parts & labour warranty available',
 ];
 ---
 <section class="hero grain relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-950 pb-16 pt-32 text-white lg:min-h-[52rem]">
-  <script is:inline>
+  <!-- data-astro-rerun: runs again after every client-side navigation to Home, so the
+       first visit in a session gets the full door and later visits the quick 0.36s
+       version; with reduced motion there is no door at all. -->
+  <script is:inline data-astro-rerun>
     (function () {
       var hero = document.currentScript && document.currentScript.parentElement;
       if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -38,7 +42,7 @@ const highlights = [
     <div class="door-panels">
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <div class="door-panel" style={`--i:${i}`}>
-          {i === 2 && <Logo mark class="door-emblem" id="door" />}
+          {i === 2 && <Logo mark h={80} alt="" class="door-emblem" id="door" />}
         </div>
       ))}
     </div>
@@ -48,7 +52,7 @@ const highlights = [
     <div class="lg:col-span-7">
       <p class="hero-rise inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-medium text-amber-300 backdrop-blur" style="--d:0">
         <span class="pulse-dot" aria-hidden="true"></span>
-        24/7 Emergency Service · Mon–Sat
+        {site.emergency.badge}
       </p>
       <h1 class="hero-rise mt-7 text-[2.85rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem]" style="--d:1">
         Opening Doors.<br />
@@ -77,10 +81,10 @@ const highlights = [
       <div class="relative rounded-3xl border border-white/10 bg-white/[0.04] p-8 shadow-lift backdrop-blur-xl">
         <div aria-hidden="true" class="absolute -inset-px -z-10 rounded-3xl bg-gradient-to-b from-amber-400/25 via-transparent to-transparent opacity-60 blur-sm"></div>
         <div class="flex items-center gap-4">
-          <Logo mark variant="dark" class="h-14" id="hero-card" />
+          <Logo mark h={56} alt="" class="h-14" id="hero-card" />
           <div>
             <p class="font-display text-lg font-bold">Need a hand today?</p>
-            <p class="text-sm text-steel-400">Talk directly to a technician.</p>
+            <p class="text-sm text-steel-400">Speak with our team.</p>
           </div>
         </div>
         <ul class="mt-7 space-y-3.5">

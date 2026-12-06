@@ -7,9 +7,13 @@ let cleanups: Array<() => void> = [];
 function onPage() {
   cleanups.forEach((fn) => fn());
   cleanups = [];
+  // Switches off the CSS reveal fail-safe (global.css). Re-added after every swap
+  // because the client router replaces <html> attributes.
+  document.documentElement.classList.add('reveal-ready');
   initReveal();
   initHeader();
   initMenu();
+  initDropdown();
   initTilt();
   initCountUp();
   initFaq();
@@ -57,29 +61,75 @@ function initHeader() {
   cleanups.push(() => removeEventListener('scroll', onScroll));
 }
 
-/* Mobile menu */
+/* Mobile menu: toggle, Escape, focus or tap outside the header, and growing to
+   the desktop layout (lg) all close it. */
 function initMenu() {
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const header = document.getElementById('site-header');
   if (!btn || !header) return;
+  const isOpen = () => header.hasAttribute('data-menu-open');
   const set = (open: boolean) => {
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     header.toggleAttribute('data-menu-open', open);
   };
   set(false);
-  const onClick = () => set(btn.getAttribute('aria-expanded') !== 'true');
+  const onClick = () => set(!isOpen());
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && header.hasAttribute('data-menu-open')) {
+    if (e.key === 'Escape' && isOpen()) {
       set(false);
       btn.focus();
     }
   };
+  // Keyboard focus moved out of the header (e.g. tabbing past the last link).
+  const onFocusOut = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (isOpen() && next && !header.contains(next)) set(false);
+  };
+  // Tap or click anywhere outside the header.
+  const onPointerDown = (e: PointerEvent) => {
+    if (isOpen() && !header.contains(e.target as Node)) set(false);
+  };
+  const desktop = matchMedia('(min-width: 64rem)');
+  const onResize = () => {
+    if (desktop.matches && isOpen()) set(false);
+  };
   btn.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
+  header.addEventListener('focusout', onFocusOut);
+  document.addEventListener('pointerdown', onPointerDown);
+  desktop.addEventListener('change', onResize);
   cleanups.push(() => {
     btn.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey);
+    header.removeEventListener('focusout', onFocusOut);
+    document.removeEventListener('pointerdown', onPointerDown);
+    desktop.removeEventListener('change', onResize);
+  });
+}
+
+/* Desktop Services dropdown opens on hover/focus (CSS). Escape dismisses it until
+   the pointer leaves or focus moves out (WCAG 1.4.13). */
+function initDropdown() {
+  document.querySelectorAll<HTMLElement>('[data-nav-dropdown]').forEach((dd) => {
+    const trigger = dd.querySelector<HTMLElement>(':scope > a');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !dd.matches(':hover, :focus-within')) return;
+      dd.toggleAttribute('data-dismissed', true);
+      if (dd.contains(document.activeElement) && document.activeElement !== trigger) trigger?.focus();
+    };
+    const reset = () => dd.removeAttribute('data-dismissed');
+    const onFocusOut = (e: FocusEvent) => {
+      if (!dd.contains(e.relatedTarget as Node | null)) reset();
+    };
+    document.addEventListener('keydown', onKey);
+    dd.addEventListener('pointerleave', reset);
+    dd.addEventListener('focusout', onFocusOut);
+    cleanups.push(() => {
+      document.removeEventListener('keydown', onKey);
+      dd.removeEventListener('pointerleave', reset);
+      dd.removeEventListener('focusout', onFocusOut);
+    });
   });
 }
 

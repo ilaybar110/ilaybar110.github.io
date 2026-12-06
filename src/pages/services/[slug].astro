@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { photoExists } from '../../lib/text';
+import { getImage } from 'astro:assets';
+import { servicePhoto } from '../../lib/photos';
+import { serviceHref } from '../../data/nav';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ServiceImage from '../../components/ServiceImage.astro';
@@ -21,7 +23,11 @@ interface Props {
 }
 const { service: s } = Astro.props;
 const others = services.filter((o) => o.slug !== s.slug);
-const hasPhoto = photoExists(s.image);
+// Social card: a real 1200x630 crop of the service photo, else the default /og-image.png.
+const photo = servicePhoto(s.slug);
+const ogImage = photo
+  ? (await getImage({ src: photo, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 })).src
+  : undefined;
 
 const serviceLd = {
   '@context': 'https://schema.org',
@@ -29,13 +35,13 @@ const serviceLd = {
   name: s.title,
   serviceType: s.shortTitle,
   description: s.metaDescription,
-  url: `${site.url}/services/${s.slug}/`,
+  url: new URL(serviceHref(s.slug), site.url).href,
   provider: { '@id': `${site.url}/#business` },
   areaServed: { '@type': 'City', name: `${site.city}, ${site.regionCode}` },
 };
 ---
-<BaseLayout title={s.metaTitle} description={s.metaDescription} image={hasPhoto ? s.image : undefined}>
-  <PageHero title={s.title} lead={s.heroLead} eyebrow="Adelaide garage door service" crumbs={[{ href: '/services', label: 'Services' }]} />
+<BaseLayout title={s.metaTitle} description={s.metaDescription} image={ogImage}>
+  <PageHero title={s.title} lead={s.heroLead} eyebrow="Adelaide garage door service" crumbs={[{ href: '/services/', label: 'Services' }]} />
 
   <!-- Intro + photo -->
   <section class="py-24 sm:py-28">
@@ -48,7 +54,7 @@ const serviceLd = {
       </div>
       <div data-reveal style="--reveal-i:1" class="lg:col-span-6">
         <div class="relative overflow-hidden rounded-[2rem] shadow-lift">
-          <div class="aspect-[4/3]"><ServiceImage src={s.image} alt={s.title} icon={s.icon} /></div>
+          <div class="aspect-[4/3]"><ServiceImage slug={s.slug} alt={s.title} icon={s.icon} sizes="(min-width: 1280px) 38rem, (min-width: 1024px) 50vw, 100vw" /></div>
           <div class="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-ink-950/75 p-4 text-white backdrop-blur-md">
             <Icon name="clock" class="size-5 shrink-0 text-amber-300" />
             <p class="text-sm"><span class="font-semibold">{site.hours.summary}</span><span class="text-steel-300"> · {site.emergency.short}</span></p>
@@ -95,7 +101,7 @@ const serviceLd = {
     <section class="py-24 sm:py-28">
       <div class="container-x grid gap-12 lg:grid-cols-12">
         <div class="lg:col-span-4">
-          <SectionHeading eyebrow="FAQ" title="Common" accent="questions." lead="Something else on your mind? Call us and talk to a technician." />
+          <SectionHeading eyebrow="FAQ" title="Common" accent="questions." lead="Something else on your mind? Give us a call and speak with our team." />
         </div>
         <div class="lg:col-span-8"><FaqAccordion items={s.faqs} schema openFirst /></div>
       </div>

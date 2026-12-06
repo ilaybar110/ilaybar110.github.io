@@ -6,6 +6,7 @@ import HowItWorks from '../../components/HowItWorks.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { site } from '../../data/site';
 import { services } from '../../data/services';
+import { serviceHref } from '../../data/nav';
 
 const itemList = {
   '@context': 'https://schema.org',
@@ -13,7 +14,7 @@ const itemList = {
   itemListElement: services.map((s, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: `${site.url}/services/${s.slug}/`,
+    url: new URL(serviceHref(s.slug), site.url).href,
     name: s.title,
   })),
 };

@@ -7,10 +7,11 @@ interface Props {
   lead?: string;
   align?: 'left' | 'center';
   dark?: boolean;
-  as?: 'h1' | 'h2';
+  /** id for the heading, e.g. for a section's aria-labelledby */
+  id?: string;
   class?: string;
 }
-const { eyebrow, title, accent, lead, align = 'left', dark = false, as: Tag = 'h2', class: className = '' } = Astro.props;
+const { eyebrow, title, accent, lead, align = 'left', dark = false, id, class: className = '' } = Astro.props;
 const metal = dark ? 'text-metal' : 'text-metal-dark';
 ---
 <div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]}>
@@ -19,7 +20,8 @@ const metal = dark ? 'text-metal' : 'text-metal-dark';
       {eyebrow}
     </p>
   )}
-  <Tag
+  <h2
+    id={id}
     data-reveal
     style="--reveal-i:1"
     class:list={[
@@ -28,7 +30,7 @@ const metal = dark ? 'text-metal' : 'text-metal-dark';
     ]}
   >
     {title}{accent && <> <span class={metal}>{accent}</span></>}
-  </Tag>
+  </h2>
   {lead && (
     <p data-reveal style="--reveal-i:2" class:list={['mt-5 text-lg leading-relaxed', dark ? 'text-steel-300' : 'text-steel-500']}>
       {lead}

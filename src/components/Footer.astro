@@ -3,16 +3,9 @@ import { areaInline } from '../lib/text';
 import { site } from '../data/site';
 import { services } from '../data/services';
 import { areas } from '../data/areas';
+import { footerNav as quick, privacyLink, serviceHref } from '../data/nav';
 import Icon from './Icon.astro';
-
-const quick = [
-  { href: '/', label: 'Home' },
-  { href: '/services', label: 'Services' },
-  { href: '/service-areas', label: 'Service Areas' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/privacy', label: 'Privacy Policy' },
-];
+import Logo from './Logo.astro';
 ---
 <footer class="grain relative overflow-hidden bg-ink-950 pb-28 pt-20 text-steel-300 md:pb-10">
   <div aria-hidden="true" class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl"></div>
@@ -20,7 +13,7 @@ const quick = [
     <div class="grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <a href="/" aria-label={`${site.name} home`} class="inline-block">
-          <img src="/logo-white.svg" alt={site.name} width="300" height="64" class="h-11 w-auto" loading="lazy" decoding="async" />
+          <Logo h={112} alt="" loading="lazy" class="h-28 rounded-xl" />
         </a>
         <p class="mt-6 font-display text-2xl font-semibold tracking-tight text-white">
           <span class="text-metal">{site.tagline}</span>
@@ -66,9 +59,9 @@ const quick = [
           <ul class="mt-5 space-y-2.5 text-sm">
             {services.length > 0
               ? services.map((s) => (
-                  <li><a href={`/services/${s.slug}`} class="link-underline hover:text-white">{s.shortTitle}</a></li>
+                  <li><a href={serviceHref(s.slug)} class="link-underline hover:text-white">{s.shortTitle}</a></li>
                 ))
-              : <li><a href="/services" class="link-underline hover:text-white">All services</a></li>}
+              : <li><a href="/services/" class="link-underline hover:text-white">All services</a></li>}
           </ul>
         </div>
 
@@ -89,9 +82,9 @@ const quick = [
     </div>
 
     <div class="mt-16 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-steel-400 sm:flex-row sm:items-center sm:justify-between">
-      <p>© 2026 {site.name}. All rights reserved. <span class="whitespace-nowrap">ABN {site.abn}</span></p>
+      <p>© 2026 {site.name}. All rights reserved.{site.abnConfirmed && <> <span class="whitespace-nowrap">ABN {site.abn}</span></>}</p>
       <p class="flex gap-5">
-        <a href="/privacy" class="link-underline hover:text-white">Privacy</a>
+        <a href={privacyLink.href} class="link-underline hover:text-white">Privacy</a>
         <span>{site.city}, {site.regionCode}</span>
       </p>
     </div>
