@@ -27,7 +27,7 @@ export const services: Service[] = [
     icon: 'door',
     excerpt:
       'Expert repairs for roller, sectional and tilt doors across Adelaide. We find the real fault, explain it clearly and fix it properly.',
-    metaTitle: 'Garage Door Repairs Adelaide | DR Garage',
+    metaTitle: 'Garage Door Repair Services Adelaide | DR Garage',
     metaDescription:
       'Garage door repairs across Adelaide for roller, sectional and tilt doors. Clear quote before any work and same-day service where available. Call today.',
     heroLead:

@@ -86,10 +86,24 @@ const business = {
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load without blocking first paint (display=swap; system fallback until ready). -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
+    />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Inter:wght@400..700&display=swap"
+      />
+    </noscript>
 
     <script is:inline>
       // Enables the reveal animations in global.css. The client router swaps <html>

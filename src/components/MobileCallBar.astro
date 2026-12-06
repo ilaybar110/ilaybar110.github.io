@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 ---
 <div class="mobile-callbar fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 md:hidden" transition:animate="none">
   <div class="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-ink-900/90 p-2 shadow-lift backdrop-blur-xl">
-    <a href={site.phone.href} class="btn btn-primary btn-shine !py-3 text-sm" aria-label={`Call ${site.name} on ${site.phone.display}`}>
+    <a href={site.phone.href} class="btn btn-primary btn-shine !py-3 text-sm" aria-label={`Call Now: ${site.name} on ${site.phone.display}`}>
       <Icon name="phone" class="size-4" strokeWidth={2} /> Call Now
     </a>
     <a href="/contact#quote" class="btn btn-ghost !py-3 text-sm">

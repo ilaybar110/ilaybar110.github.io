@@ -29,7 +29,7 @@ const serviceLd = {
   name: s.title,
   serviceType: s.shortTitle,
   description: s.metaDescription,
-  url: `${site.url}/services/${s.slug}`,
+  url: `${site.url}/services/${s.slug}/`,
   provider: { '@id': `${site.url}/#business` },
   areaServed: { '@type': 'City', name: `${site.city}, ${site.regionCode}` },
 };

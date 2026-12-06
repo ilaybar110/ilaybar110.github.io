@@ -110,6 +110,15 @@
   opacity: 1;
   transform: none;
 }
+/* Above the fold on inner pages: animate on load with CSS only (transform, no opacity),
+   so the H1/lead paint immediately and don't wait on JS for FCP/LCP. */
+.js .page-hero [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: hero-rise 1s var(--ease-out-expo) both;
+  animation-delay: calc(var(--reveal-i, 0) * 80ms);
+}
 
 /* ---------- Buttons ---------- */
 .btn {

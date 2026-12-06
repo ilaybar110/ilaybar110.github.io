@@ -13,14 +13,14 @@ const itemList = {
   itemListElement: services.map((s, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: `${site.url}/services/${s.slug}`,
+    url: `${site.url}/services/${s.slug}/`,
     name: s.title,
   })),
 };
 ---
 <BaseLayout
   title="Garage Door Services Adelaide"
-  description={`Garage door repairs, spring and cable replacement, motor repairs, remote programming and servicing across Adelaide. Clear quotes upfront. ${site.emergency.summary}.`}
+  description={`Garage door repairs, springs, cables, motors, remote programming and servicing across Adelaide. Clear quotes upfront. ${site.emergency.summary}.`}
 >
   <PageHero
     eyebrow="Our services"
@@ -29,7 +29,7 @@ const itemList = {
     lead="Repairs and servicing for roller, sectional and tilt doors across metropolitan Adelaide. We diagnose the real fault, explain it clearly and quote before we start."
   />
   <section class="py-24 sm:py-28">
-    <div class="container-x"><ServicesGrid /></div>
+    <div class="container-x"><h2 class="sr-only">All garage door services</h2><ServicesGrid /></div>
   </section>
   <HowItWorks />
   <CtaBand />
