@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const steps = [
+  {
+    title: 'We review your request',
+    body: 'We read your description and look at any photo you sent, so we arrive with a good idea of the problem.',
+  },
+  {
+    title: 'We call you back',
+    body: `During business hours (${site.hours.summary}) we'll call to talk it through and book a time that suits you.`,
+  },
+  {
+    title: 'Inspect, quote, fix',
+    body: 'A technician inspects the door and gives you a clear quote before any work begins. No surprises.',
+  },
+];
+---
+
+<BaseLayout
+  title={`Thank you | ${site.name}`}
+  description={`Thanks for contacting ${site.name}. We've received your request and will be in touch shortly.`}
+  noindex
+>
+  <section class="grain relative overflow-hidden bg-ink-950 px-4 pt-32 pb-20 text-white sm:px-6 sm:pt-40 sm:pb-28">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-[28rem] max-w-3xl rounded-full bg-amber-500/15 blur-3xl"
+      aria-hidden="true"
+    ></div>
+
+    <div class="mx-auto max-w-2xl text-center">
+      <div class="ty-check mx-auto mb-8 grid size-24 place-items-center rounded-full bg-amber-400/10 ring-1 ring-amber-400/30 shadow-glow">
+        <svg viewBox="0 0 52 52" class="size-14 text-amber-400" fill="none" aria-hidden="true">
+          <circle class="ty-circle" cx="26" cy="26" r="23" stroke="currentColor" stroke-width="2.5" stroke-opacity="0.45" />
+          <path class="ty-tick" d="M15 27l7.5 7.5L37.5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">Request received</p>
+      <h1 class="text-4xl font-extrabold leading-tight sm:text-5xl">
+        Thanks — we've received <span class="text-metal">your request</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-steel-300">
+        Your details are on their way to the {site.name} team. Here's what happens next.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-paper px-4 py-16 sm:px-6 sm:py-20">
+    <div class="mx-auto max-w-4xl">
+      <h2 class="sr-only">What happens next</h2>
+      <ol class="grid gap-5 md:grid-cols-3">
+        {
+          steps.map((step, i) => (
+            <li class="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-steel-100">
+              <span class="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 font-display text-base font-bold text-amber-400" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="text-lg font-bold text-ink-900">
+                <span class="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-ink-700">{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="mt-10 flex flex-col items-center justify-between gap-6 rounded-2xl bg-ink-900 p-6 text-white shadow-lift sm:flex-row sm:p-8">
+        <div class="text-center sm:text-left">
+          <p class="font-display text-xl font-bold">Is it an emergency?</p>
+          <p class="mt-1 text-sm text-steel-300">
+            Door stuck open or car trapped inside? Don't wait for our call. {site.emergency.summary}.
+          </p>
+        </div>
+        <a
+          href={site.phone.href}
+          class="inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-amber-400 px-6 py-3.5 font-display font-bold text-ink-950 shadow-glow transition hover:-translate-y-0.5 hover:bg-amber-300"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+          </svg>
+          Call {site.phone.display}
+        </a>
+      </div>
+
+      <p class="mt-10 text-center">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 font-semibold text-ink-900 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-amber-600"
+        >
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Back to the home page
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Check-mark draw-in. Default (and reduced-motion) state is fully drawn. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ty-check {
+      animation: ty-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ty-circle {
+      stroke-dasharray: 145;
+      stroke-dashoffset: 145;
+      animation: ty-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+    }
+    .ty-tick {
+      stroke-dasharray: 36;
+      stroke-dashoffset: 36;
+      animation: ty-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.7s forwards;
+    }
+  }
+  @keyframes ty-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ty-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>

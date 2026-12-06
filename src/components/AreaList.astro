@@ -1,0 +1,45 @@
+---
+import { areaInline } from '../lib/text';
+import { areas } from '../data/areas';
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Teaser mode: region names with a few suburbs each */
+  teaser?: boolean;
+  dark?: boolean;
+}
+const { teaser = false, dark = false } = Astro.props;
+const shown = teaser ? 5 : Infinity;
+---
+{areas.length === 0 ? (
+  <p class:list={['rounded-3xl border border-dashed p-10 text-center', dark ? 'border-white/20 text-steel-300' : 'border-steel-300 text-steel-500']}>
+    We cover {areaInline}. Not sure if we reach you? Call{' '}<a href={site.phone.href} class="font-semibold underline">{site.phone.display}</a>.
+  </p>
+) : (
+  <ul class:list={['grid gap-5 sm:grid-cols-2', teaser ? 'lg:grid-cols-3' : 'lg:grid-cols-2 xl:grid-cols-3']}>
+    {areas.map((a, i) => (
+      <li data-reveal style={`--reveal-i:${i % 3}`} class:list={[
+        'group relative overflow-hidden rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-7',
+        dark ? 'border border-white/10 bg-white/[0.04] backdrop-blur' : 'border border-ink-900/[0.06] bg-white shadow-soft',
+      ]}>
+        <div aria-hidden="true" class="absolute -right-10 -top-10 size-32 rounded-full bg-amber-400/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"></div>
+        <div class="flex items-center gap-3">
+          <span class:list={['grid size-10 place-items-center rounded-xl', dark ? 'bg-amber-400/10 text-amber-300' : 'bg-ink-950 text-amber-300']}>
+            <Icon name="pin" class="size-5" />
+          </span>
+          <h3 class:list={['text-xl font-bold', dark ? 'text-white' : 'text-ink-950']}>{a.name}</h3>
+        </div>
+        {!teaser && <p class:list={['mt-4 text-[0.95rem] leading-relaxed', dark ? 'text-steel-300' : 'text-steel-500']}>{a.blurb}</p>}
+        <ul class="mt-5 flex flex-wrap gap-2" aria-label={`Suburbs in ${a.name}`}>
+          {a.suburbs.slice(0, shown).map((s) => (
+            <li class:list={['chip', dark ? 'bg-white/[0.06] text-steel-100' : 'bg-paper text-ink-700 ring-1 ring-ink-900/[0.06] hover:bg-ink-950 hover:text-white']}>{s}</li>
+          ))}
+          {a.suburbs.length > shown && (
+            <li class:list={['chip', dark ? 'text-amber-300' : 'text-amber-700']}>+{a.suburbs.length - shown} more</li>
+          )}
+        </ul>
+      </li>
+    ))}
+  </ul>
+)}

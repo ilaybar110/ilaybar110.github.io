@@ -1,0 +1,65 @@
+---
+// Dark page header used by inner pages. Clears the fixed header (pt-32 / sm:pt-40).
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  accent?: string;
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+  cta?: boolean;
+}
+const { eyebrow, title, accent, lead, crumbs = [], cta = true } = Astro.props;
+const trail = [{ href: '/', label: 'Home' }, ...crumbs];
+const current = (accent ? `${title} ${accent}` : title).replace(/[.,]$/, '');
+const crumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [...trail, { href: Astro.url.pathname, label: current }].map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href, site.url).href,
+  })),
+};
+---
+<section class="grain relative isolate overflow-hidden bg-ink-950 pb-20 pt-32 text-white sm:pb-28 sm:pt-40">
+  <div aria-hidden="true" class="absolute inset-0 -z-10">
+    <div class="bg-grid absolute inset-0"></div>
+    <div class="absolute -left-40 -top-20 h-[28rem] w-[28rem] rounded-full bg-ink-600/50 blur-3xl"></div>
+    <div class="floor-glow absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(55%_100%_at_50%_100%,rgb(242_154_31/0.25),transparent_70%)]"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent"></div>
+  </div>
+  <div class="container-x">
+    <nav aria-label="Breadcrumb" data-reveal>
+      <ol class="flex flex-wrap items-center gap-2 text-sm text-steel-400">
+        {trail.map((c) => (
+          <li class="flex items-center gap-2">
+            <a href={c.href} class="link-underline hover:text-white">{c.label}</a>
+            <span aria-hidden="true" class="text-steel-500">/</span>
+          </li>
+        ))}
+        <li aria-current="page" class="text-steel-300">{current}</li>
+      </ol>
+    </nav>
+    <div class="mt-8 max-w-4xl">
+      {eyebrow && <p data-reveal class="eyebrow text-amber-300">{eyebrow}</p>}
+      <h1 data-reveal style="--reveal-i:1" class="mt-4 text-[2.5rem] font-extrabold leading-[1] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
+        {title}{accent && <>{' '}<span class="text-metal">{accent}</span></>}
+      </h1>
+      {lead && <p data-reveal style="--reveal-i:2" class="mt-6 max-w-2xl text-lg leading-relaxed text-steel-300 sm:text-xl">{lead}</p>}
+      {cta && (
+        <div data-reveal style="--reveal-i:3" class="mt-9 flex flex-col gap-3 sm:flex-row">
+          <a href={site.phone.href} class="btn btn-primary btn-shine">
+            <Icon name="phone" class="size-5" strokeWidth={2} /><span>Call Now · {site.phone.display}</span>
+          </a>
+          <a href="/contact#quote" class="btn btn-ghost">Get a Free Quote <Icon name="arrow" class="size-5" /></a>
+        </div>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />

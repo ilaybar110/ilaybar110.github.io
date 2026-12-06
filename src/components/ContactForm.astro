@@ -1,0 +1,554 @@
+---
+/**
+ * ContactForm — Netlify Forms quote request with optional photo upload.
+ *
+ * Props contract (keep stable): { id?: string; compact?: boolean }
+ *  - id:      DOM id of the form wrapper (also prefixes every field id, so two
+ *             instances on one page never clash). Default "quote".
+ *  - compact: tighter 2-column layout for the Home page. Default false (Contact page).
+ *
+ * Works without JS (native POST + native HTML validation). With JS, the small
+ * script below adds inline validation messages, AU phone checking, the
+ * drag-and-drop photo zone with preview, and a loading state on submit.
+ *
+ * Designed to sit on a WHITE card. All business details come from site.ts.
+ */
+import { site } from '../data/site';
+
+interface Props {
+  id?: string;
+  compact?: boolean;
+}
+
+const { id = 'quote', compact = false } = Astro.props;
+const f = (name: string) => `${id}-${name}`;
+
+const MAX_MB = 8;
+
+const inputBase =
+  'block w-full rounded-xl border border-steel-300 bg-white text-ink-900 shadow-[inset_0_1px_2px_rgb(7_11_20/0.04)] ' +
+  'placeholder:text-steel-400 transition-[border-color,box-shadow] duration-200 ' +
+  'hover:border-steel-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-400/30 ' +
+  'aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:ring-red-500/20';
+const inputSize = compact ? 'px-4 py-3 text-[15px]' : 'px-4 py-3.5 text-base';
+const labelCls = 'mb-2 flex items-baseline justify-between gap-2 text-sm font-semibold text-ink-900';
+const optCls = 'text-xs font-medium text-ink-600/75';
+const errCls = 'mt-1.5 flex items-start gap-1.5 text-sm font-medium text-red-600 empty:mt-0';
+const gap = compact ? 'gap-x-5 gap-y-5' : 'gap-x-6 gap-y-6';
+---
+
+<div id={id} class="scroll-mt-28">
+  <form
+    name="quote"
+    method="POST"
+    action="/thank-you"
+    enctype="multipart/form-data"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    data-astro-reload
+    data-quote-form
+    data-max-mb={MAX_MB}
+    aria-describedby={f('required-note')}
+    class="group/form"
+  >
+    <input type="hidden" name="form-name" value="quote" />
+
+    <!-- Honeypot: hidden from people and assistive tech; bots tend to fill it. -->
+    <p class="hidden" aria-hidden="true">
+      <label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+
+    <!-- Announces the error summary on a failed submit (JS only). -->
+    <div
+      data-form-alert
+      role="alert"
+      class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 empty:sr-only"
+    ></div>
+
+    <p id={f('required-note')} class="mb-6 text-sm text-ink-600/80">
+      Fields marked <span class="text-amber-600" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.
+    </p>
+
+    <div class:list={['grid grid-cols-1', gap, compact ? 'md:grid-cols-2' : 'sm:grid-cols-2']}>
+      <!-- Full name -->
+      <div class:list={[!compact && 'sm:col-span-2']} data-field>
+        <label for={f('name')} class={labelCls}>
+          <span>Full name <span class="text-amber-600" aria-hidden="true">*</span></span>
+        </label>
+        <input
+          id={f('name')}
+          name="name"
+          type="text"
+          required
+          autocomplete="name"
+          maxlength="100"
+          placeholder="e.g. Sarah Thompson"
+          aria-describedby={f('name-error')}
+          class:list={[inputBase, inputSize]}
+          data-label="your full name"
+        />
+        <p id={f('name-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Phone -->
+      <div data-field>
+        <label for={f('phone')} class={labelCls}>
+          <span>Phone <span class="text-amber-600" aria-hidden="true">*</span></span>
+        </label>
+        <input
+          id={f('phone')}
+          name="phone"
+          type="tel"
+          required
+          inputmode="tel"
+          autocomplete="tel"
+          maxlength="20"
+          pattern="[0-9 +\(\)\-]{8,20}"
+          placeholder="04xx xxx xxx"
+          aria-describedby={`${f('phone-hint')} ${f('phone-error')}`}
+          class:list={[inputBase, inputSize]}
+          data-validate="au-phone"
+          data-label="your phone number"
+        />
+        <p id={f('phone-hint')} class="sr-only">Australian mobile or landline, for example 0412 345 678 or 08 8123 4567.</p>
+        <p id={f('phone-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Email -->
+      <div data-field>
+        <label for={f('email')} class={labelCls}>
+          <span>Email <span class="text-amber-600" aria-hidden="true">*</span></span>
+        </label>
+        <input
+          id={f('email')}
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          maxlength="150"
+          placeholder="you@example.com"
+          aria-describedby={f('email-error')}
+          class:list={[inputBase, inputSize]}
+          data-label="your email address"
+        />
+        <p id={f('email-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Suburb -->
+      <div class:list={[!compact && 'sm:col-span-2']} data-field>
+        <label for={f('suburb')} class={labelCls}>
+          <span>Suburb</span>
+          <span class={optCls}>Optional</span>
+        </label>
+        <input
+          id={f('suburb')}
+          name="suburb"
+          type="text"
+          autocomplete="address-level2"
+          maxlength="80"
+          placeholder="e.g. Norwood"
+          aria-describedby={`${f('suburb-hint')} ${f('suburb-error')}`}
+          class:list={[inputBase, inputSize]}
+        />
+        <p id={f('suburb-hint')} class="mt-1.5 text-xs text-ink-600/75">Helps us send the nearest technician.</p>
+        <p id={f('suburb-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Problem description -->
+      <div class:list={[compact ? 'md:col-span-2' : 'sm:col-span-2']} data-field>
+        <label for={f('message')} class={labelCls}>
+          <span>What's wrong with your door? <span class="text-amber-600" aria-hidden="true">*</span></span>
+        </label>
+        <textarea
+          id={f('message')}
+          name="message"
+          required
+          minlength="10"
+          maxlength="3000"
+          rows={compact ? 4 : 6}
+          placeholder="e.g. The door makes a loud bang and won't open more than halfway. Roller door, about 10 years old."
+          aria-describedby={f('message-error')}
+          class:list={[inputBase, inputSize, 'resize-y leading-relaxed']}
+          data-label="a short description of the problem"
+        ></textarea>
+        <p id={f('message-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Photo upload -->
+      <div class:list={[compact ? 'md:col-span-1' : 'sm:col-span-2']} data-field data-photo-field>
+        <span id={f('photo-label')} class={labelCls}>
+          <span>Photo of the door</span>
+          <span class={optCls}>Optional</span>
+        </span>
+
+        <label
+          for={f('photo')}
+          data-dropzone
+          class:list={[
+            'group/zone relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-steel-300 bg-paper text-center',
+            'transition-[border-color,background-color,box-shadow] duration-200 hover:border-amber-400 hover:bg-amber-300/10',
+            'focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-400/30',
+            'data-[dragging]:border-amber-500 data-[dragging]:bg-amber-300/15',
+            'data-[invalid]:border-red-400',
+            compact ? 'min-h-[8.5rem] px-4 py-5' : 'min-h-[10rem] px-6 py-8',
+          ]}
+        >
+          <span
+            class="mb-3 grid size-11 place-items-center rounded-full bg-white text-amber-600 shadow-soft ring-1 ring-steel-100 transition-transform duration-300 group-hover/zone:-translate-y-0.5 group-data-[dragging]/zone:scale-110"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+          </span>
+          <span class="text-sm font-semibold text-ink-900">
+            <span class="hidden group-data-[enhanced]/form:inline">Drag a photo here or </span><span class="text-amber-600 underline decoration-amber-400/60 underline-offset-4">browse</span>
+          </span>
+          <span id={f('photo-hint')} class="mt-1 text-xs text-ink-600/75">One image (JPG, PNG, HEIC) up to {MAX_MB} MB</span>
+          <input
+            id={f('photo')}
+            name="photo"
+            type="file"
+            accept="image/*"
+            aria-labelledby={f('photo-label')}
+            aria-describedby={`${f('photo-hint')} ${f('photo-error')}`}
+            data-photo-input
+            class="mt-4 block max-w-full text-sm text-ink-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-ink-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white group-data-[enhanced]/form:sr-only"
+          />
+        </label>
+
+        <!-- Preview (JS only) -->
+        <div
+          data-photo-preview
+          hidden
+          class="flex items-center gap-4 rounded-xl border border-steel-300 bg-white p-3 shadow-soft"
+        >
+          <div class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-steel-100 ring-1 ring-steel-100">
+            <img data-photo-img alt="" class="size-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-photo-name class="truncate text-sm font-semibold text-ink-900"></p>
+            <p data-photo-size class="text-xs text-ink-600/75"></p>
+          </div>
+          <button
+            type="button"
+            data-photo-remove
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-ink-700 transition hover:bg-steel-100 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-amber-400"
+          >
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+            Remove<span class="sr-only"> photo</span>
+          </button>
+        </div>
+        <p id={f('photo-error')} class={errCls} aria-live="polite"></p>
+      </div>
+
+      <!-- Emergency toggle -->
+      <div class:list={['flex', compact ? 'md:col-span-1 md:items-start md:pt-7' : 'sm:col-span-2']}>
+        <label
+          for={f('emergency')}
+          class="group/toggle flex w-full cursor-pointer items-start gap-4 rounded-xl border border-steel-300 bg-white p-4 transition hover:border-amber-400 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-300/10 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-400/30"
+        >
+          <input
+            id={f('emergency')}
+            name="emergency"
+            type="checkbox"
+            value="Yes — emergency"
+            role="switch"
+            aria-describedby={f('emergency-hint')}
+            class="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-steel-300 transition-colors duration-200 peer-checked:bg-amber-500 after:absolute after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-soft after:transition-transform after:duration-200 peer-checked:after:translate-x-5"
+          ></span>
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold text-ink-900">This is an emergency</span>
+            <span id={f('emergency-hint')} class="mt-0.5 block text-xs leading-relaxed text-ink-600/80">
+              Door stuck open, car trapped inside or a broken spring? We'll prioritise your request.
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Reassurance + submit -->
+    <div class:list={['border-t border-steel-100', compact ? 'mt-6 pt-6' : 'mt-8 pt-8']}>
+      <p class="mb-5 flex items-start gap-2.5 text-sm leading-relaxed text-ink-700">
+        <svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+        </svg>
+        <span>
+          We'll call you back within business hours. For emergencies call{" "}
+          <a
+            href={site.phone.href}
+            class="whitespace-nowrap font-semibold text-ink-900 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-amber-600"
+          >{site.phone.display}</a>.
+        </span>
+      </p>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="submit"
+          data-submit
+          class="group/btn relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-amber-400 px-7 py-4 font-display text-base font-bold tracking-tight text-ink-950 shadow-glow transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-amber-300 active:translate-y-0 disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 sm:w-auto"
+        >
+          <svg data-spinner hidden class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span data-submit-label>Get my free quote</span>
+          <svg data-arrow viewBox="0 0 24 24" class="size-5 transition-transform duration-200 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+        <p class="text-xs leading-relaxed text-ink-600/75 sm:max-w-[16rem] sm:text-right">
+          We only use your details to respond to this request. See our{" "}
+          <a href="/privacy" class="font-medium text-ink-700 underline underline-offset-2 hover:text-amber-600">privacy policy</a>.
+        </p>
+      </div>
+      <p data-submit-status class="sr-only" aria-live="polite"></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Australian phone: mobile 04xx xxx xxx, landline 0[2378] xxxx xxxx,
+  // optionally written with +61 / 61 / 0061 in place of the leading 0.
+  // Spaces, dashes, dots and brackets are ignored.
+  const AU_PHONE = /^(?:\+61|0061|61|0)(?:4\d{8}|[2378]\d{8})$/;
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const ERROR_ICON =
+    '<svg viewBox="0 0 20 20" class="mt-0.5 size-4 shrink-0" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8-4a.9.9 0 0 0-.9.9v3.4a.9.9 0 1 0 1.8 0V6.9A.9.9 0 0 0 10 6zm0 8.3a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/></svg>';
+
+  function formatBytes(bytes: number) {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function errorEl(field: HTMLElement) {
+    return document.getElementById(`${field.id}-error`);
+  }
+
+  function setError(field: HTMLElement, message: string) {
+    const el = errorEl(field);
+    if (message) {
+      field.setAttribute('aria-invalid', 'true');
+      if (el) el.innerHTML = `${ERROR_ICON}<span></span>`;
+      if (el) (el.lastElementChild as HTMLElement).textContent = message;
+    } else {
+      field.removeAttribute('aria-invalid');
+      if (el) el.textContent = '';
+    }
+  }
+
+  function validateField(field: HTMLInputElement | HTMLTextAreaElement): string {
+    const value = field.value.trim();
+    const label = field.dataset.label || 'this field';
+
+    if (field.required && !value) return `Please enter ${label}.`;
+    if (!value) return '';
+
+    if (field.dataset.validate === 'au-phone') {
+      const digits = value.replace(/[\s\-().]/g, '');
+      if (!AU_PHONE.test(digits)) {
+        return 'Please enter an Australian phone number, e.g. 0412 345 678 or 08 8123 4567.';
+      }
+    }
+    if (field.type === 'email' && !EMAIL.test(value)) {
+      return 'Please enter a valid email address, e.g. name@example.com.';
+    }
+    if (field.name === 'message' && value.length < 10) {
+      return 'Please tell us a little more (at least 10 characters).';
+    }
+    return '';
+  }
+
+  function initForm(form: HTMLFormElement) {
+    if (form.dataset.enhanced !== undefined) return;
+    form.dataset.enhanced = '';
+    form.noValidate = true; // we show our own messages; native validation still applies with JS off
+
+    const maxBytes = Number(form.dataset.maxMb || 8) * 1024 * 1024;
+    const alertBox = form.querySelector<HTMLElement>('[data-form-alert]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const spinner = form.querySelector<SVGElement>('[data-spinner]')!;
+    const arrow = form.querySelector<SVGElement>('[data-arrow]')!;
+    const status = form.querySelector<HTMLElement>('[data-submit-status]')!;
+    const defaultLabel = submitLabel.textContent;
+
+    const fields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input[required], textarea[required], input[data-validate], input[name="suburb"]',
+      ),
+    );
+    const touched = new WeakSet<Element>();
+
+    fields.forEach((field) => {
+      field.addEventListener('blur', () => {
+        if (!field.value.trim() && !touched.has(field)) return; // don't nag on tab-through
+        touched.add(field);
+        setError(field, validateField(field));
+      });
+      field.addEventListener('input', () => {
+        if (touched.has(field)) setError(field, validateField(field));
+      });
+    });
+
+    // ---------- Photo: drag & drop, preview, remove ----------
+    const photoInput = form.querySelector<HTMLInputElement>('[data-photo-input]')!;
+    const dropzone = form.querySelector<HTMLElement>('[data-dropzone]')!;
+    const preview = form.querySelector<HTMLElement>('[data-photo-preview]')!;
+    const previewImg = form.querySelector<HTMLImageElement>('[data-photo-img]')!;
+    const previewName = form.querySelector<HTMLElement>('[data-photo-name]')!;
+    const previewSize = form.querySelector<HTMLElement>('[data-photo-size]')!;
+    const removeBtn = form.querySelector<HTMLButtonElement>('[data-photo-remove]')!;
+    let objectUrl: string | null = null;
+
+    function photoError(message: string) {
+      setError(photoInput, message);
+      if (message) dropzone.dataset.invalid = '';
+      else delete dropzone.dataset.invalid;
+    }
+
+    function clearPhoto(focus = false) {
+      photoInput.value = '';
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+      previewImg.removeAttribute('src');
+      preview.hidden = true;
+      dropzone.hidden = false;
+      if (focus) photoInput.focus();
+    }
+
+    function validatePhoto(): string {
+      const file = photoInput.files?.[0];
+      if (!file) return '';
+      if (file.type && !file.type.startsWith('image/')) {
+        return "That file isn't an image. Please choose a photo (JPG, PNG or HEIC).";
+      }
+      if (file.size > maxBytes) {
+        return `That photo is ${formatBytes(file.size)}, which is over the ${formatBytes(maxBytes)} limit. Try a smaller photo or a screenshot of it.`;
+      }
+      return '';
+    }
+
+    function handlePhoto() {
+      const file = photoInput.files?.[0];
+      if (!file) {
+        clearPhoto();
+        photoError('');
+        return;
+      }
+      const message = validatePhoto();
+      if (message) {
+        clearPhoto();
+        photoError(message);
+        return;
+      }
+      photoError('');
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      previewImg.onerror = () => previewImg.removeAttribute('src'); // e.g. HEIC on non-Safari: keep the neutral tile
+      previewImg.src = objectUrl;
+      previewName.textContent = file.name;
+      previewSize.textContent = `${formatBytes(file.size)} · ready to send`;
+      dropzone.hidden = true;
+      preview.hidden = false;
+    }
+
+    photoInput.addEventListener('change', handlePhoto);
+    removeBtn.addEventListener('click', () => {
+      clearPhoto(true);
+      photoError('');
+      status.textContent = 'Photo removed.';
+    });
+
+    let dragDepth = 0;
+    dropzone.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragDepth++;
+      dropzone.dataset.dragging = '';
+    });
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) delete dropzone.dataset.dragging;
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      delete dropzone.dataset.dragging;
+      const files = e.dataTransfer?.files;
+      if (!files || !files.length) return;
+      if (files.length > 1) status.textContent = 'Only one photo can be attached. We used the first one.';
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(files[0]);
+        photoInput.files = dt.files;
+      } catch {
+        photoError('Drag and drop is not supported in this browser. Please use "browse" instead.');
+        return;
+      }
+      handlePhoto();
+    });
+
+    // ---------- Submit ----------
+    function setLoading(loading: boolean) {
+      submitBtn.disabled = loading;
+      submitBtn.setAttribute('aria-busy', String(loading));
+      spinner.toggleAttribute('hidden', !loading);
+      arrow.toggleAttribute('hidden', loading);
+      submitLabel.textContent = loading ? 'Sending…' : defaultLabel;
+      status.textContent = loading ? 'Sending your request…' : '';
+    }
+
+    form.addEventListener('submit', (e) => {
+      const invalid: (HTMLInputElement | HTMLTextAreaElement)[] = [];
+      fields.forEach((field) => {
+        touched.add(field);
+        const message = validateField(field);
+        setError(field, message);
+        if (message) invalid.push(field);
+      });
+      const photoMessage = validatePhoto();
+      photoError(photoMessage);
+      if (photoMessage) invalid.push(photoInput);
+
+      if (invalid.length) {
+        e.preventDefault();
+        alertBox.textContent =
+          invalid.length === 1
+            ? 'Please fix the highlighted field before sending.'
+            : `Please fix the ${invalid.length} highlighted fields before sending.`;
+        invalid[0].focus();
+        return;
+      }
+
+      alertBox.textContent = '';
+      // Let the native POST continue (Netlify handles it and redirects to /thank-you).
+      // Disable on the next tick so the submission itself isn't blocked.
+      setTimeout(() => setLoading(true), 0);
+    });
+
+    // Restore the button if the user comes back via the back button (bfcache).
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) setLoading(false);
+    });
+  }
+
+  function initAll() {
+    document.querySelectorAll<HTMLFormElement>('form[data-quote-form]').forEach(initForm);
+  }
+
+  // Works with and without Astro view transitions (ClientRouter).
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>

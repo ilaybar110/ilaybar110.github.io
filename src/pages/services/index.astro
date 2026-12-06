@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServicesGrid from '../../components/ServicesGrid.astro';
+import HowItWorks from '../../components/HowItWorks.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { services } from '../../data/services';
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `${site.url}/services/${s.slug}`,
+    name: s.title,
+  })),
+};
+---
+<BaseLayout
+  title="Garage Door Services Adelaide"
+  description={`Garage door repairs, spring and cable replacement, motor repairs, remote programming and servicing across Adelaide. Clear quotes upfront. ${site.emergency.summary}.`}
+>
+  <PageHero
+    eyebrow="Our services"
+    title="Garage door services,"
+    accent="done right."
+    lead="Repairs and servicing for roller, sectional and tilt doors across metropolitan Adelaide. We diagnose the real fault, explain it clearly and quote before we start."
+  />
+  <section class="py-24 sm:py-28">
+    <div class="container-x"><ServicesGrid /></div>
+  </section>
+  <HowItWorks />
+  <CtaBand />
+  {services.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(itemList)} />}
+</BaseLayout>

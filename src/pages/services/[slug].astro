@@ -1,0 +1,119 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { photoExists } from '../../lib/text';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceImage from '../../components/ServiceImage.astro';
+import HowItWorks from '../../components/HowItWorks.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { services, type Service } from '../../data/services';
+
+export const getStaticPaths = (() =>
+  services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const others = services.filter((o) => o.slug !== s.slug);
+const hasPhoto = photoExists(s.image);
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  serviceType: s.shortTitle,
+  description: s.metaDescription,
+  url: `${site.url}/services/${s.slug}`,
+  provider: { '@id': `${site.url}/#business` },
+  areaServed: { '@type': 'City', name: `${site.city}, ${site.regionCode}` },
+};
+---
+<BaseLayout title={s.metaTitle} description={s.metaDescription} image={hasPhoto ? s.image : undefined}>
+  <PageHero title={s.title} lead={s.heroLead} eyebrow="Adelaide garage door service" crumbs={[{ href: '/services', label: 'Services' }]} />
+
+  <!-- Intro + photo -->
+  <section class="py-24 sm:py-28">
+    <div class="container-x grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-6">
+        <p data-reveal class="eyebrow text-amber-700">About this service</p>
+        <div class="mt-6 space-y-5 text-lg leading-relaxed text-ink-700">
+          {s.intro.map((p, i) => <p data-reveal style={`--reveal-i:${i}`}>{p}</p>)}
+        </div>
+      </div>
+      <div data-reveal style="--reveal-i:1" class="lg:col-span-6">
+        <div class="relative overflow-hidden rounded-[2rem] shadow-lift">
+          <div class="aspect-[4/3]"><ServiceImage src={s.image} alt={s.title} icon={s.icon} /></div>
+          <div class="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-ink-950/75 p-4 text-white backdrop-blur-md">
+            <Icon name="clock" class="size-5 shrink-0 text-amber-300" />
+            <p class="text-sm"><span class="font-semibold">{site.hours.summary}</span><span class="text-steel-300"> · {site.emergency.short}</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signs + included -->
+  <section class="border-y border-ink-900/5 bg-white py-24 sm:py-28">
+    <div class="container-x grid gap-6 lg:grid-cols-2 lg:gap-8">
+      <div data-reveal class="rounded-3xl border border-ink-900/[0.06] bg-paper p-7 sm:p-10">
+        <span class="grid size-12 place-items-center rounded-2xl bg-ink-950 text-amber-300"><Icon name="alert" class="size-5" /></span>
+        <h2 class="mt-6 text-3xl font-bold text-ink-950 sm:text-4xl">Signs you need this</h2>
+        <ul class="mt-7 space-y-4">
+          {s.signs.map((x) => (
+            <li class="flex gap-3.5 text-ink-700">
+              <span class="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500 shadow-[0_0_8px] shadow-amber-400"></span>
+              <span class="leading-relaxed">{x}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-reveal style="--reveal-i:1" class="grain relative overflow-hidden rounded-3xl bg-ink-950 p-7 text-white sm:p-10">
+        <div aria-hidden="true" class="absolute -right-20 -top-20 size-64 rounded-full bg-amber-500/15 blur-3xl"></div>
+        <span class="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-b from-amber-300 to-amber-600 text-ink-950"><Icon name="check" class="size-5" strokeWidth={2.2} /></span>
+        <h2 class="relative mt-6 text-3xl font-bold sm:text-4xl">What's <span class="text-metal">included</span></h2>
+        <ul class="relative mt-7 space-y-4">
+          {s.included.map((x) => (
+            <li class="flex gap-3.5 text-steel-100">
+              <Icon name="check" class="mt-0.5 size-5 shrink-0 text-amber-400" strokeWidth={2.2} />
+              <span class="leading-relaxed">{x}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <HowItWorks steps={s.process} eyebrow="The process" title="How we handle" accent={s.shortTitle.toLowerCase() + '.'} />
+
+  {s.faqs.length > 0 && (
+    <section class="py-24 sm:py-28">
+      <div class="container-x grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <SectionHeading eyebrow="FAQ" title="Common" accent="questions." lead="Something else on your mind? Call us and talk to a technician." />
+        </div>
+        <div class="lg:col-span-8"><FaqAccordion items={s.faqs} schema openFirst /></div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+
+  {others.length > 0 && (
+    <section class="pb-24 sm:pb-32">
+      <div class="container-x">
+        <SectionHeading eyebrow="More services" title="Other ways" accent="we can help." />
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {others.slice(0, 6).map((o, i) => <ServiceCard service={o} index={i} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <script type="application/ld+json" set:html={JSON.stringify(serviceLd)} />
+</BaseLayout>

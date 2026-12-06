@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360"><rect width="640" height="360" fill="#f7f8fa"/><g transform="translate(80 105)">
+  <defs>
+    <clipPath id="c1s"><path d="M0 0H120V78C120 118 86 140 60 150C34 140 0 118 0 78Z"/></clipPath>
+    <linearGradient id="c1l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#d97d0b"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c1s)">
+    <rect width="120" height="150" fill="#0b1220"/>
+    <rect x="14" y="70" width="92" height="12" rx="1.5" fill="#e8ecf2"/>
+    <rect x="14" y="86" width="92" height="12" rx="1.5" fill="#b4bdcd"/>
+    <rect x="0" y="104" width="120" height="50" fill="url(#c1l)"/>
+  </g>
+  <path d="M0 0H120V78C120 118 86 140 60 150C34 140 0 118 0 78Z" fill="none" stroke="#f29a1f" stroke-width="4"/>
+  <g transform="translate(26.275 16) scale(0.95)"><path d="M4 4H21L28 11V29L21 36H4Z" fill="none" stroke="#f9b53f" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M43 40V4H60L67 11V22H43" fill="none" stroke="#f9b53f" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M50 22H59.6L71 40H61.4Z" fill="#f9b53f"/></g></g>
+      <g transform="translate(232 150) scale(0.82)"><path d="M3.5 3.5H21.5L28.5 10.5V29.5L21.5 36.5H3.5Z" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M42.5 40V3.5H60.5L67.5 10.5V22H42.5" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M50 22H58.4L71 40H62.6Z" fill="#0b1220"/><path d="M120.5 12.5V3.5H102.5L95.5 10.5V29.5L102.5 36.5H120.5V22H108" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M134.5 40V10.5L141.5 3.5H152.5L159.5 10.5V40M134.5 24H159.5" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M173.5 40V3.5H191.5L198.5 10.5V22H173.5" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M181 22H189.4L202 40H193.6Z" fill="#0b1220"/><path d="M212.5 40V10.5L219.5 3.5H230.5L237.5 10.5V40M212.5 24H237.5" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M276.5 12.5V3.5H258.5L251.5 10.5V29.5L258.5 36.5H276.5V22H264" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M315 3.5H290.5V36.5H315M290.5 20H311" fill="none" stroke="#0b1220" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt"/></g>
+      <text x="233" y="210" fill="#5d6a84" font-family="Archivo, 'Arial Narrow', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="3.2" text-anchor="start">OPENING DOORS · BUILDING TRUST</text>
+      <text x="24" y="340" font-family="Arial, sans-serif" font-size="11" fill="#8a96ad">Concept 1 · Monogram shield</text></svg>

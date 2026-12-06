@@ -1,0 +1,146 @@
+// Adelaide service areas. CONTENT OWNER: copywriter agent. Do not change field names.
+
+export interface AreaRegion {
+  name: string;        // e.g. "Northern Suburbs"
+  blurb: string;       // 1 sentence
+  suburbs: string[];   // real Adelaide suburbs in this region
+}
+
+export const areas: AreaRegion[] = [
+  {
+    name: 'CBD & Inner Suburbs',
+    blurb:
+      'From city apartments with secure car parks to character homes in the leafy inner ring, we look after garage doors right across central Adelaide.',
+    suburbs: [
+      'Adelaide CBD',
+      'North Adelaide',
+      'Prospect',
+      'Walkerville',
+      'Medindie',
+      'Kent Town',
+      'Unley',
+      'Parkside',
+      'Eastwood',
+      'Fullarton',
+      'Hyde Park',
+      'Goodwood',
+      'Wayville',
+      'Millswood',
+      'Thebarton',
+      'Bowden',
+    ],
+  },
+  {
+    name: 'Northern Suburbs',
+    blurb:
+      'Roller, sectional and tilt door repairs for homes across the north and north-east, from Mawson Lakes to Golden Grove.',
+    suburbs: [
+      'Salisbury',
+      'Elizabeth',
+      'Mawson Lakes',
+      'Pooraka',
+      'Ingle Farm',
+      'Para Hills',
+      'Parafield Gardens',
+      'Paralowie',
+      'Modbury',
+      'Tea Tree Gully',
+      'Golden Grove',
+      'Greenwith',
+      'Smithfield',
+      'Davoren Park',
+      'Munno Para',
+    ],
+  },
+  {
+    name: 'Southern Suburbs',
+    blurb:
+      'Reliable garage door repairs and servicing for families throughout the south, from Marion down to Seaford.',
+    suburbs: [
+      'Marion',
+      'Oaklands Park',
+      'Seacombe Gardens',
+      'Brighton',
+      'Hallett Cove',
+      'Sheidow Park',
+      'Flagstaff Hill',
+      'Aberfoyle Park',
+      'Happy Valley',
+      'Woodcroft',
+      'Reynella',
+      'Morphett Vale',
+      'Hackham',
+      'Christies Beach',
+      'Noarlunga Centre',
+      'Seaford',
+    ],
+  },
+  {
+    name: 'Eastern Suburbs',
+    blurb:
+      'Careful, respectful service for homes across the east, from Norwood and Burnside up to the foothills.',
+    suburbs: [
+      'Norwood',
+      'Kensington',
+      'St Peters',
+      'Payneham',
+      'Felixstow',
+      'Campbelltown',
+      'Newton',
+      'Paradise',
+      'Athelstone',
+      'Rostrevor',
+      'Magill',
+      'Tranmere',
+      'Burnside',
+      'Beaumont',
+      'Glen Osmond',
+      'Glenunga',
+    ],
+  },
+  {
+    name: 'Western Suburbs',
+    blurb:
+      'Coastal and western homes get extra wear from salt air and sand, and we keep their doors running smoothly from Glenelg to Port Adelaide.',
+    suburbs: [
+      'Glenelg',
+      'West Beach',
+      'Henley Beach',
+      'Grange',
+      'Seaton',
+      'Fulham Gardens',
+      'Findon',
+      'Kidman Park',
+      'Lockleys',
+      'Brooklyn Park',
+      'Mile End',
+      'Torrensville',
+      'Woodville',
+      'West Lakes',
+      'Semaphore',
+      'Port Adelaide',
+    ],
+  },
+  {
+    name: 'Adelaide Hills & Foothills',
+    blurb:
+      'We service the closer Hills and Mitcham foothills communities, where steep driveways and changing weather put extra strain on garage doors.',
+    suburbs: [
+      'Belair',
+      'Blackwood',
+      'Eden Hills',
+      'Coromandel Valley',
+      'Hawthorndene',
+      'Glenalta',
+      'Upper Sturt',
+      'Crafers',
+      'Crafers West',
+      'Stirling',
+      'Aldgate',
+      'Bridgewater',
+      'Heathfield',
+      'Teringie',
+      'Woodforde',
+    ],
+  },
+];

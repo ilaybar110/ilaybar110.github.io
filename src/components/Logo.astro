@@ -1,0 +1,14 @@
+---
+// Inline logo (no extra request, crisp at any size). Geometry lives in src/lib/brand.mjs.
+import { logoSvg, markFile } from '../lib/brand.mjs';
+
+interface Props {
+  variant?: 'light' | 'dark';
+  mark?: boolean;
+  class?: string;
+  id?: string;
+}
+const { variant = 'light', mark = false, class: className = '', id = 'lg' } = Astro.props;
+const svg = mark ? markFile({ id, border: variant === 'dark' }) : logoSvg({ variant, id }).svg;
+---
+<span class:list={['inline-flex [&>svg]:h-full [&>svg]:w-auto', className]} set:html={svg} />

@@ -1,0 +1,33 @@
+---
+// Quote form on a white card, with Our Promise beside it.
+import ContactForm from './ContactForm.astro';
+import PromiseBlock from './PromiseBlock.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  compact?: boolean;
+  heading?: boolean;
+}
+const { compact = false, heading = true } = Astro.props;
+---
+<section class="relative py-24 sm:py-32">
+  <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-2/3 bg-gradient-to-b from-steel-100/70 to-transparent"></div>
+  <div class="container-x">
+    {heading && (
+      <SectionHeading
+        eyebrow="Free quote"
+        title="Tell us what's happening."
+        accent="We'll take it from there."
+        lead="Send a few details and a photo if you can. We'll get back to you with next steps and a clear, upfront quote."
+      />
+    )}
+    <div class:list={['grid items-start gap-6 lg:grid-cols-12 lg:gap-8', heading && 'mt-14']}>
+      <div data-reveal class="rounded-3xl border border-ink-900/[0.06] bg-white p-6 shadow-lift sm:p-10 lg:col-span-7">
+        <ContactForm compact={compact} />
+      </div>
+      <div data-reveal style="--reveal-i:1" class="lg:sticky lg:top-28 lg:col-span-5">
+        <PromiseBlock />
+      </div>
+    </div>
+  </div>
+</section>

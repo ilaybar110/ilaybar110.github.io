@@ -1,0 +1,38 @@
+---
+// Shows the real photo if it exists in /public (e.g. public/images/services/<slug>.jpg),
+// otherwise a designed placeholder: dark door-panel texture, amber floor light and the
+// service icon. To swap in a photo, drop the file at the path in services.ts and rebuild.
+import { photoExists } from '../lib/text';
+import Icon from './Icon.astro';
+
+interface Props {
+  src: string;
+  alt: string;
+  icon: string;
+  class?: string;
+  eager?: boolean;
+  width?: number;
+  height?: number;
+}
+const { src, alt, icon, class: className = '', eager = false, width = 1200, height = 800 } = Astro.props;
+const hasPhoto = photoExists(src);
+---
+{hasPhoto ? (
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    class:list={['h-full w-full object-cover', className]}
+  />
+) : (
+  <div role="img" aria-label={alt} class:list={['door-pattern relative grid h-full w-full place-items-center overflow-hidden', className]}>
+    <div aria-hidden="true" class="absolute inset-x-[12%] bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>
+    <span aria-hidden="true" class="relative grid size-16 place-items-center rounded-2xl border border-white/15 bg-ink-950/60 text-amber-300 shadow-glow backdrop-blur-sm sm:size-20">
+      <Icon name={icon} class="size-8 sm:size-10" strokeWidth={1.4} />
+    </span>
+  </div>
+)}

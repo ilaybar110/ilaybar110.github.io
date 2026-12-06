@@ -1,0 +1,48 @@
+---
+// Honest stats only (no invented review counts or years in business).
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+const stats = [
+  { parts: [{ n: 30 }, { t: '–' }, { n: 90 }], unit: 'min', label: 'Typical repair time' },
+  { parts: [{ n: 6 }], unit: 'days', label: 'A week, Mon–Sat 8am–6pm' },
+  { parts: [{ n: 24 }, { t: '/7' }], unit: '', label: 'Emergency call-outs (Mon–Sat)' },
+  { parts: [{ n: 1 }], unit: 'clear quote', label: 'Before any work starts' },
+];
+const badges = [
+  { icon: 'shield', text: `ABN-registered local business` },
+  { icon: 'clock', text: 'Same-day service, subject to availability' },
+  { icon: 'quote', text: 'Upfront, itemised pricing' },
+  { icon: 'check', text: 'Warranty on parts & labour' },
+];
+---
+<section aria-label={`Why choose ${site.name}`} class="relative z-20 -mt-14 pb-6">
+  <div class="container-x">
+    <div class="overflow-hidden rounded-3xl border border-ink-900/5 bg-white shadow-lift">
+      <dl class="grid grid-cols-2 gap-px bg-ink-900/[0.06] lg:grid-cols-4">
+        {stats.map((s, i) => (
+          <div data-reveal style={`--reveal-i:${i}`} class="relative bg-white px-5 py-7 sm:px-8 sm:py-9">
+            <dt class="sr-only">{s.label}</dt>
+            <dd>
+              <p class="flex flex-wrap items-baseline gap-x-1.5 font-display text-ink-950">
+                <span class="whitespace-nowrap text-[2rem] font-extrabold tracking-tight tabular-nums sm:text-5xl">
+                  {s.parts.map((p) => ('n' in p ? <span data-count={p.n}>{p.n}</span> : <span>{p.t}</span>))}
+                </span>
+                {s.unit && <span class="text-sm font-semibold text-amber-700 sm:text-base">{s.unit}</span>}
+              </p>
+              <p class="mt-2 text-sm text-steel-500">{s.label}</p>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <ul class="grid gap-x-6 gap-y-3 border-t border-ink-900/5 bg-paper/70 px-5 py-5 text-sm text-ink-700 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
+        {badges.map((b) => (
+          <li class="flex items-center gap-2.5">
+            <Icon name={b.icon} class="size-4 shrink-0 text-amber-600" strokeWidth={1.8} />
+            {b.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

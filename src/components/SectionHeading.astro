@@ -1,0 +1,37 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** Optional words of the title to render in metallic amber */
+  accent?: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  dark?: boolean;
+  as?: 'h1' | 'h2';
+  class?: string;
+}
+const { eyebrow, title, accent, lead, align = 'left', dark = false, as: Tag = 'h2', class: className = '' } = Astro.props;
+const metal = dark ? 'text-metal' : 'text-metal-dark';
+---
+<div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]}>
+  {eyebrow && (
+    <p data-reveal class:list={['eyebrow', dark ? 'text-amber-300' : 'text-amber-700', align === 'center' && 'justify-center']}>
+      {eyebrow}
+    </p>
+  )}
+  <Tag
+    data-reveal
+    style="--reveal-i:1"
+    class:list={[
+      'mt-4 text-[2rem] font-bold leading-[1.05] sm:text-5xl lg:text-[3.5rem]',
+      dark ? 'text-white' : 'text-ink-950',
+    ]}
+  >
+    {title}{accent && <> <span class={metal}>{accent}</span></>}
+  </Tag>
+  {lead && (
+    <p data-reveal style="--reveal-i:2" class:list={['mt-5 text-lg leading-relaxed', dark ? 'text-steel-300' : 'text-steel-500']}>
+      {lead}
+    </p>
+  )}
+</div>

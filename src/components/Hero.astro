@@ -1,0 +1,109 @@
+---
+import { areaInline } from '../lib/text';
+// Home hero with the signature roll-up door. The H1 is plain HTML underneath the
+// door (crawlable and painted for LCP); the door is a decorative overlay that only
+// exists when JS is on, motion is allowed, and runs full-length once per session.
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+const highlights = [
+  'Clear quote before any work starts',
+  'Same-day service when available',
+  'Parts & labour warranty',
+];
+---
+<section class="hero grain relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-950 pb-16 pt-32 text-white lg:min-h-[52rem]">
+  <script is:inline>
+    (function () {
+      var hero = document.currentScript && document.currentScript.parentElement;
+      if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var seen = false;
+      try { seen = sessionStorage.getItem('drg-door') === '1'; sessionStorage.setItem('drg-door', '1'); } catch (e) {}
+      hero.classList.add(seen ? 'door-quick' : 'door-play');
+    })();
+  </script>
+
+  <!-- Backdrop -->
+  <div aria-hidden="true" class="absolute inset-0 -z-10">
+    <div class="bg-grid absolute inset-0"></div>
+    <div class="absolute -right-40 top-10 h-[36rem] w-[36rem] rounded-full bg-ink-600/40 blur-3xl"></div>
+    <div class="floor-glow absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(60%_100%_at_50%_100%,rgb(242_154_31/0.28),transparent_70%)]"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent"></div>
+  </div>
+
+  <!-- The door (decorative) -->
+  <div class="door-light" aria-hidden="true"></div>
+  <div class="door" aria-hidden="true">
+    <div class="door-panels">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div class="door-panel" style={`--i:${i}`}>
+          {i === 2 && <Logo mark class="door-emblem" id="door" />}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="container-x relative z-10 grid items-center gap-14 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <p class="hero-rise inline-flex items-center gap-2.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-medium text-amber-300 backdrop-blur" style="--d:0">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        24/7 Emergency Service · Mon–Sat
+      </p>
+      <h1 class="hero-rise mt-7 text-[2.85rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem]" style="--d:1">
+        Opening Doors.<br />
+        <span class="text-metal">Building Trust.</span>
+      </h1>
+      <p class="hero-rise mt-7 max-w-xl text-lg leading-relaxed text-steel-300 sm:text-xl" style="--d:2">
+        Garage door repairs across {areaInline}. Springs, cables, motors and remotes, fixed properly, with an honest quote before we start.
+      </p>
+      <div class="hero-rise mt-9 flex flex-col gap-3 sm:flex-row" style="--d:3">
+        <a href={site.phone.href} class="btn btn-primary btn-shine text-base sm:text-lg">
+          <Icon name="phone" class="size-5" strokeWidth={2} />
+          <span>Call Now · {site.phone.display}</span>
+        </a>
+        <a href="#quote" class="btn btn-ghost text-base sm:text-lg">
+          Get a Free Quote
+          <Icon name="arrow" class="size-5" />
+        </a>
+      </div>
+      <ul class="hero-rise mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-steel-300" style="--d:4">
+        <li class="flex items-center gap-2"><Icon name="clock" class="size-4 text-amber-400" />{site.hours.summary}</li>
+        <li class="flex items-center gap-2"><Icon name="pin" class="size-4 text-amber-400" />{site.serviceArea}</li>
+      </ul>
+    </div>
+
+    <div class="hero-rise hidden lg:col-span-5 lg:block" style="--d:3">
+      <div class="relative rounded-3xl border border-white/10 bg-white/[0.04] p-8 shadow-lift backdrop-blur-xl">
+        <div aria-hidden="true" class="absolute -inset-px -z-10 rounded-3xl bg-gradient-to-b from-amber-400/25 via-transparent to-transparent opacity-60 blur-sm"></div>
+        <div class="flex items-center gap-4">
+          <Logo mark variant="dark" class="h-14" id="hero-card" />
+          <div>
+            <p class="font-display text-lg font-bold">Need a hand today?</p>
+            <p class="text-sm text-steel-400">Talk directly to a technician.</p>
+          </div>
+        </div>
+        <ul class="mt-7 space-y-3.5">
+          {highlights.map((h) => (
+            <li class="flex items-center gap-3 text-steel-100">
+              <span class="grid size-6 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300">
+                <Icon name="check" class="size-3.5" strokeWidth={2.5} />
+              </span>
+              {h}
+            </li>
+          ))}
+        </ul>
+        <div class="mt-8 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 text-sm">
+          <div>
+            <p class="text-steel-400">Hours</p>
+            <p class="mt-1 font-medium">{site.hours.summary}</p>
+          </div>
+          <div>
+            <p class="text-steel-400">Emergencies</p>
+            <p class="mt-1 font-medium">{site.emergency.short}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

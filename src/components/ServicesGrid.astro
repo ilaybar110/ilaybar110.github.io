@@ -1,0 +1,41 @@
+---
+import { services, type Service } from '../data/services';
+import { site } from '../data/site';
+import ServiceCard from './ServiceCard.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  items?: Service[];
+  /** Append a "Not sure what's wrong?" call card */
+  helpCard?: boolean;
+}
+const { items = services, helpCard = true } = Astro.props;
+---
+{items.length > 0 ? (
+  <div class="grid gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-4">
+    {items.map((s, i) => <ServiceCard service={s} index={i} />)}
+    {helpCard && (
+      <div data-reveal style={`--reveal-i:${items.length % 4}`} class="h-full">
+        <div class="grain relative flex h-full min-h-72 flex-col justify-between overflow-hidden rounded-3xl bg-ink-950 p-7 text-white shadow-soft">
+          <div aria-hidden="true" class="absolute -bottom-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-amber-500/30 blur-3xl"></div>
+          <div class="relative">
+            <span class="grid size-11 place-items-center rounded-xl border border-white/15 bg-white/5 text-amber-300">
+              <Icon name="search" class="size-5" />
+            </span>
+            <h3 class="mt-6 text-2xl font-bold">Not sure what's wrong?</h3>
+            <p class="mt-2.5 text-[0.95rem] leading-relaxed text-steel-300">
+              Describe the noise or the fault and we'll point you in the right direction, with a clear quote before any work.
+            </p>
+          </div>
+          <a href={site.phone.href} class="btn btn-primary btn-shine relative mt-6 w-full text-sm">
+            <Icon name="phone" class="size-4" strokeWidth={2} /><span>{site.phone.display}</span>
+          </a>
+        </div>
+      </div>
+    )}
+  </div>
+) : (
+  <p class="rounded-3xl border border-dashed border-steel-300 p-10 text-center text-steel-500">
+    Our full list of services is coming soon. Call us on{' '}<a href={site.phone.href} class="font-semibold text-ink-900 underline">{site.phone.display}</a>.
+  </p>
+)}

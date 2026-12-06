@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360"><rect width="640" height="360" fill="#f7f8fa"/><g transform="translate(40 36) scale(1.6)"><title>DR Garage</title><defs>
+<clipPath id="c3a-clip"><rect width="64" height="64" rx="15"/></clipPath>
+<linearGradient id="c3a-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213b"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+<linearGradient id="c3a-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf2"/><stop offset="1" stop-color="#b4bdcd"/></linearGradient>
+<linearGradient id="c3a-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f29a1f"/></linearGradient>
+<linearGradient id="c3a-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b53f" stop-opacity=".55"/><stop offset="1" stop-color="#f9b53f" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#c3a-clip)">
+<rect width="64" height="64" fill="url(#c3a-tile)"/>
+<path d="M17 53H47L62 64H2Z" fill="url(#c3a-spill)"/>
+<path d="M9 22.5L32 9L55 22.5" fill="none" stroke="#f9b53f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 54V24H49V54" fill="none" stroke="#e8ecf2" stroke-width="4"/>
+<rect x="18.5" y="27.5" width="27" height="5" rx="1" fill="url(#c3a-panel)"/>
+<rect x="18.5" y="34" width="27" height="5" rx="1" fill="url(#c3a-panel)"/>
+<rect x="18.5" y="40.5" width="27" height="5" rx="1" fill="url(#c3a-panel)"/>
+<rect x="17" y="47" width="30" height="6" fill="url(#c3a-light)"/>
+<rect x="11" y="53" width="42" height="2" rx="1" fill="#ffd27a" opacity=".9"/>
+</g><g transform="translate(80 17) scale(0.75)"><path d="M4 4H21L28 11V29L21 36H4Z" fill="none" stroke="#d97d0b" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M43 40V4H60L67 11V22H43" fill="none" stroke="#d97d0b" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M50 22H59.6L71 40H61.4Z" fill="#d97d0b"/><path d="M120 13V4H103L96 11V29L103 36H120V22H108" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M135 40V11L142 4H152L159 11V40M135 24H159" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M174 40V4H191L198 11V22H174" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M181 22H190.6L202 40H192.4Z" fill="#0b1220"/><path d="M213 40V11L220 4H230L237 11V40M213 24H237" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M276 13V4H259L252 11V29L259 36H276V22H264" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M315 4H291V36H315M291 20H311" fill="none" stroke="#0b1220" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/></g></g>
+      <rect y="180" width="640" height="180" fill="#070b14"/>
+      <g transform="translate(40 216) scale(1.6)"><title>DR Garage</title><defs>
+<clipPath id="c3b-clip"><rect width="64" height="64" rx="15"/></clipPath>
+<linearGradient id="c3b-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213b"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+<linearGradient id="c3b-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf2"/><stop offset="1" stop-color="#b4bdcd"/></linearGradient>
+<linearGradient id="c3b-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f29a1f"/></linearGradient>
+<linearGradient id="c3b-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b53f" stop-opacity=".55"/><stop offset="1" stop-color="#f9b53f" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#c3b-clip)">
+<rect width="64" height="64" fill="url(#c3b-tile)"/>
+<path d="M17 53H47L62 64H2Z" fill="url(#c3b-spill)"/>
+<path d="M9 22.5L32 9L55 22.5" fill="none" stroke="#f9b53f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 54V24H49V54" fill="none" stroke="#e8ecf2" stroke-width="4"/>
+<rect x="18.5" y="27.5" width="27" height="5" rx="1" fill="url(#c3b-panel)"/>
+<rect x="18.5" y="34" width="27" height="5" rx="1" fill="url(#c3b-panel)"/>
+<rect x="18.5" y="40.5" width="27" height="5" rx="1" fill="url(#c3b-panel)"/>
+<rect x="17" y="47" width="30" height="6" fill="url(#c3b-light)"/>
+<rect x="11" y="53" width="42" height="2" rx="1" fill="#ffd27a" opacity=".9"/>
+</g><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".14"/><g transform="translate(80 17) scale(0.75)"><path d="M4 4H21L28 11V29L21 36H4Z" fill="none" stroke="#f9b53f" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M43 40V4H60L67 11V22H43" fill="none" stroke="#f9b53f" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M50 22H59.6L71 40H61.4Z" fill="#f9b53f"/><path d="M120 13V4H103L96 11V29L103 36H120V22H108" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M135 40V11L142 4H152L159 11V40M135 24H159" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M174 40V4H191L198 11V22H174" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M181 22H190.6L202 40H192.4Z" fill="#ffffff"/><path d="M213 40V11L220 4H230L237 11V40M213 24H237" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M276 13V4H259L252 11V29L259 36H276V22H264" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M315 4H291V36H315M291 20H311" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="miter" stroke-linecap="butt"/></g></g>
+      <g transform="translate(530 222)"><svg viewBox="0 0 64 64" width="32" height="32"><defs>
+<clipPath id="c3s-clip"><rect width="64" height="64" rx="15"/></clipPath>
+<linearGradient id="c3s-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213b"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+<linearGradient id="c3s-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf2"/><stop offset="1" stop-color="#b4bdcd"/></linearGradient>
+<linearGradient id="c3s-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f29a1f"/></linearGradient>
+<linearGradient id="c3s-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b53f" stop-opacity=".55"/><stop offset="1" stop-color="#f9b53f" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#c3s-clip)">
+<rect width="64" height="64" fill="url(#c3s-tile)"/>
+<path d="M17 53H47L62 64H2Z" fill="url(#c3s-spill)"/>
+<path d="M9 22.5L32 9L55 22.5" fill="none" stroke="#f9b53f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 54V24H49V54" fill="none" stroke="#e8ecf2" stroke-width="4"/>
+<rect x="18.5" y="27.5" width="27" height="5" rx="1" fill="url(#c3s-panel)"/>
+<rect x="18.5" y="34" width="27" height="5" rx="1" fill="url(#c3s-panel)"/>
+<rect x="18.5" y="40.5" width="27" height="5" rx="1" fill="url(#c3s-panel)"/>
+<rect x="17" y="47" width="30" height="6" fill="url(#c3s-light)"/>
+<rect x="11" y="53" width="42" height="2" rx="1" fill="#ffd27a" opacity=".9"/>
+</g></svg></g>
+      <g transform="translate(572 230)"><svg viewBox="0 0 64 64" width="16" height="16"><defs>
+<clipPath id="c3t-clip"><rect width="64" height="64" rx="15"/></clipPath>
+<linearGradient id="c3t-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213b"/><stop offset="1" stop-color="#070b14"/></linearGradient>
+<linearGradient id="c3t-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf2"/><stop offset="1" stop-color="#b4bdcd"/></linearGradient>
+<linearGradient id="c3t-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f29a1f"/></linearGradient>
+<linearGradient id="c3t-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b53f" stop-opacity=".55"/><stop offset="1" stop-color="#f9b53f" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#c3t-clip)">
+<rect width="64" height="64" fill="url(#c3t-tile)"/>
+<path d="M17 53H47L62 64H2Z" fill="url(#c3t-spill)"/>
+<path d="M9 22.5L32 9L55 22.5" fill="none" stroke="#f9b53f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 54V24H49V54" fill="none" stroke="#e8ecf2" stroke-width="4"/>
+<rect x="18.5" y="27.5" width="27" height="5" rx="1" fill="url(#c3t-panel)"/>
+<rect x="18.5" y="34" width="27" height="5" rx="1" fill="url(#c3t-panel)"/>
+<rect x="18.5" y="40.5" width="27" height="5" rx="1" fill="url(#c3t-panel)"/>
+<rect x="17" y="47" width="30" height="6" fill="url(#c3t-light)"/>
+<rect x="11" y="53" width="42" height="2" rx="1" fill="#ffd27a" opacity=".9"/>
+</g></svg></g>
+      <text x="530" y="272" font-family="Arial, sans-serif" font-size="10" fill="#8a96ad">32px / 16px</text>
+      <text x="24" y="345" font-family="Arial, sans-serif" font-size="11" fill="#8a96ad">Concept 3 · Bold geometric badge (chosen)</text></svg>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const cards = [
+  { icon: 'phone', label: 'Call us', value: site.phone.display, href: site.phone.href, note: 'Talk directly to a technician' },
+  { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}`, note: 'We reply within business hours' },
+  { icon: 'clock', label: 'Hours', value: site.hours.summary, note: site.hours.closed },
+  { icon: 'emergency', label: 'Emergencies', value: site.emergency.short, note: 'Door stuck open or a broken spring? Call now.' },
+];
+---
+<BaseLayout
+  title="Contact DR Garage | Free Garage Door Quote Adelaide"
+  description={`Call ${site.phone.display} or send a photo of your garage door for a clear, upfront quote. ${site.hours.summary}. ${site.emergency.summary}.`}
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Let's get your door"
+    accent="moving again."
+    lead="Call for the fastest response, or send a few details and a photo and we'll be in touch with next steps and a clear quote."
+    cta={false}
+  />
+
+  <section class="relative z-10 -mt-12">
+    <div class="container-x">
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((c, i) => (
+          <li data-reveal style={`--reveal-i:${i}`}>
+            {c.href ? (
+              <a href={c.href} class="group flex h-full flex-col rounded-3xl border border-ink-900/[0.06] bg-white p-6 shadow-lift transition-transform duration-500 hover:-translate-y-1">
+                <span class="grid size-11 place-items-center rounded-xl bg-ink-950 text-amber-300 transition-transform duration-500 group-hover:scale-105"><Icon name={c.icon} class="size-5" /></span>
+                <span class="mt-5 text-sm text-steel-500">{c.label}</span>
+                <span class="mt-1 break-all font-display text-lg font-bold text-ink-950">{c.value}</span>
+                <span class="mt-2 text-sm text-steel-500">{c.note}</span>
+              </a>
+            ) : (
+              <div class="flex h-full flex-col rounded-3xl border border-ink-900/[0.06] bg-white p-6 shadow-lift">
+                <span class="grid size-11 place-items-center rounded-xl bg-ink-950 text-amber-300"><Icon name={c.icon} class="size-5" /></span>
+                <span class="mt-5 text-sm text-steel-500">{c.label}</span>
+                <span class="mt-1 font-display text-lg font-bold text-ink-950">{c.value}</span>
+                <span class="mt-2 text-sm text-steel-500">{c.note}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ContactSection heading={false} />
+</BaseLayout>

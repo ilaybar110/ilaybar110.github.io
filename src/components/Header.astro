@@ -1,0 +1,105 @@
+---
+import { site } from '../data/site';
+import { services } from '../data/services';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/services', label: 'Services' },
+  { href: '/service-areas', label: 'Service Areas' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Contact' },
+];
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header id="site-header" class="site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5" transition:animate="none">
+  <div class="header-bar relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl px-4 sm:px-5">
+    <a href="/" class="relative z-10 -my-1 flex h-9 shrink-0 items-center sm:h-10" aria-label={`${site.name} home`}>
+      <Logo variant="dark" class="h-full" id="hdr" />
+    </a>
+
+    <nav aria-label="Main" class="relative z-10 hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {nav.map((item) =>
+          item.href === '/services' && services.length > 0 ? (
+            <li class="nav-dropdown relative">
+              <a href={item.href} class:list={['nav-link inline-flex items-center gap-1', { 'is-active': isActive(item.href) }]} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+                <Icon name="chevron" class="size-3.5 opacity-70" strokeWidth={2} />
+              </a>
+              <div class="dropdown-panel absolute left-1/2 top-full w-[34rem] pt-3">
+                <ul class="grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-ink-900/95 p-2 shadow-lift backdrop-blur-xl">
+                  {services.map((s) => (
+                    <li>
+                      <a href={`/services/${s.slug}`} class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-steel-300 transition-colors hover:bg-white/5 hover:text-white">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-amber-400 transition-transform group-hover:scale-105">
+                          <Icon name={s.icon} class="size-[18px]" />
+                        </span>
+                        {s.shortTitle}
+                      </a>
+                    </li>
+                  ))}
+                  <li class="col-span-2 mt-1 border-t border-white/10 pt-1">
+                    <a href="/services" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-amber-300 hover:bg-white/5">
+                      View all services <Icon name="arrow" class="size-4" />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          ) : (
+            <li>
+              <a href={item.href} class:list={['nav-link', { 'is-active': isActive(item.href) }]} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <div class="relative z-10 flex items-center gap-2">
+      <a href={site.phone.href} class="btn btn-primary btn-shine hidden !px-4 !py-2.5 text-sm sm:inline-flex">
+        <Icon name="phone" class="size-4" strokeWidth={2} />
+        <span>{site.phone.display}</span>
+      </a>
+      <button
+        type="button"
+        class="menu-toggle grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" class="icon-open size-5" strokeWidth={2} />
+        <Icon name="close" class="icon-close size-5" strokeWidth={2} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu mx-auto mt-2 max-w-7xl lg:hidden" data-mobile-menu>
+    <nav aria-label="Mobile" class="rounded-2xl border border-white/10 bg-ink-900/95 p-3 shadow-lift backdrop-blur-xl">
+      <ul class="grid gap-1">
+        <li><a href="/" class="mobile-link" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+        {nav.map((item) => (
+          <li><a href={item.href} class="mobile-link" aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      {services.length > 0 && (
+        <ul class="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-3">
+          {services.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}`} class="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] text-steel-300 hover:bg-white/5 hover:text-white">
+                <Icon name={s.icon} class="size-4 shrink-0 text-amber-400" />{s.shortTitle}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a href={site.phone.href} class="btn btn-primary btn-shine mt-3 w-full">
+        <Icon name="phone" class="size-4" strokeWidth={2} /> Call {site.phone.display}
+      </a>
+    </nav>
+  </div>
+</header>

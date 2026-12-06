@@ -1,16 +1,105 @@
 ---
----
+import { areaInline } from '../lib/text';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TrustBar from '../components/TrustBar.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServicesGrid from '../components/ServicesGrid.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import AreaList from '../components/AreaList.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { faq } from '../data/faq';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const title = `Garage Door Repairs Adelaide | ${site.name}`;
+const description = `Fast, honest garage door repairs across Adelaide: springs, cables, motors, remotes and servicing. Clear quotes upfront. ${site.emergency.summary}.`;
+const pillars = [
+  { icon: 'search', title: 'Diagnosed properly', text: site.promise[1] },
+  { icon: 'quote', title: 'Priced upfront', text: site.promise[2] },
+  { icon: 'shield', title: 'Backed by us', text: site.promise[4] },
+];
+---
+<BaseLayout title={title} description={description}>
+  <Hero />
+  <TrustBar />
+
+  <!-- Services -->
+  <section class="py-24 sm:py-32" aria-labelledby="services-h">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <SectionHeading
+          eyebrow="What we fix"
+          title="Every part of your garage door,"
+          accent="handled properly."
+          lead="From a snapped spring to a motor that's given up, our technicians repair roller, sectional and tilt doors across Adelaide."
+        />
+        <a href="/services" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
+          All services <Icon name="arrow" class="size-4" />
+        </a>
+      </div>
+      <div class="mt-14"><ServicesGrid /></div>
+    </div>
+  </section>
+
+  <!-- Our promise (statement) -->
+  <section class="relative overflow-hidden border-y border-ink-900/5 bg-white py-24 sm:py-32">
+    <div class="container-x relative">
+      <p data-reveal class="eyebrow text-amber-700">Our promise</p>
+      <blockquote data-reveal style="--reveal-i:1" class="mt-6 max-w-5xl font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-ink-950 sm:text-6xl">
+        “{site.promise[0].replace(/\.$/, '')}<span class="text-metal-dark">.</span>”
+        <span class="mt-5 block text-xl font-semibold tracking-normal text-steel-500 sm:text-2xl">We explain the problem first, then fix only what's needed.</span>
+      </blockquote>
+      <ul class="mt-16 grid gap-8 border-t border-ink-900/[0.07] pt-12 md:grid-cols-3">
+        {pillars.map((p, i) => (
+          <li data-reveal style={`--reveal-i:${i}`} class="flex gap-5">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink-950 text-amber-300 shadow-soft">
+              <Icon name={p.icon} class="size-5" />
+            </span>
+            <div>
+              <h3 class="text-lg font-bold text-ink-950">{p.title}</h3>
+              <p class="mt-1.5 leading-relaxed text-steel-500">{p.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <HowItWorks />
+
+  <!-- Service areas teaser -->
+  <section class="py-24 sm:py-32" aria-label="Service areas">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <SectionHeading
+          eyebrow="Service areas"
+          title="Local to"
+          accent="all of Adelaide."
+          lead={`From the northern suburbs to the Hills, our technicians cover ${areaInline}.`}
+        />
+        <a href="/service-areas" data-reveal class="btn btn-outline shrink-0 self-start lg:self-auto">
+          See all areas <Icon name="arrow" class="size-4" />
+        </a>
+      </div>
+      <div class="mt-14"><AreaList teaser /></div>
+    </div>
+  </section>
+
+  <!-- FAQ teaser -->
+  <section class="grain relative overflow-hidden bg-ink-950 py-24 text-white sm:py-32">
+    <div aria-hidden="true" class="absolute -left-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHeading eyebrow="FAQ" title="Questions," accent="answered straight." dark lead="The things Adelaide homeowners ask us most. Can't see yours? Just give us a call." />
+        <a href="/faq" data-reveal style="--reveal-i:3" class="btn btn-ghost mt-9">All FAQs <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <div class="lg:col-span-7">
+        <FaqAccordion items={faq.slice(0, 4)} dark openFirst />
+      </div>
+    </div>
+  </section>
+
+  <ContactSection compact />
+</BaseLayout>

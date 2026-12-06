@@ -1,0 +1,43 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  steps?: { title: string; text: string }[];
+  title?: string;
+  accent?: string;
+  eyebrow?: string;
+  dark?: boolean;
+}
+const defaults = [
+  { title: 'Call', text: `Ring ${site.phone.display} or send a photo through the form. Tell us what the door is doing and we'll book a time that suits you.` },
+  { title: 'Inspect & Quote', text: 'A technician inspects the door, explains the fault in plain English and gives you a clear price before any work begins.' },
+  { title: 'Fix', text: 'Once you approve, we carry out the repair, test everything and leave your garage clean. Most repairs take 30–90 minutes.' },
+];
+const { steps = defaults, title = 'Three simple steps.', accent = 'No surprises.', eyebrow = 'How it works', dark = true } = Astro.props;
+const icons = ['phone', 'search', 'service', 'check'];
+---
+<section class:list={['relative overflow-hidden py-24 sm:py-32', dark ? 'grain bg-ink-950 text-white' : 'bg-paper']}>
+  {dark && <div aria-hidden="true" class="bg-grid absolute inset-0 -z-10 opacity-60"></div>}
+  <div class="container-x">
+    <SectionHeading eyebrow={eyebrow} title={title} accent={accent} dark={dark} align="center" />
+    <div class="relative mt-16">
+    <div aria-hidden="true" class="absolute left-[16%] right-[16%] top-14 hidden h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent md:block"></div>
+    <ol class:list={['relative grid gap-6', steps.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3']}>
+      {steps.map((s, i) => (
+        <li data-reveal style={`--reveal-i:${i}`} class:list={['relative rounded-3xl p-7 sm:p-8', dark ? 'border border-white/10 bg-white/[0.035] backdrop-blur' : 'border border-ink-900/5 bg-white shadow-soft']}>
+          <div class="flex items-center justify-between">
+            <span class="relative grid size-14 place-items-center rounded-2xl bg-gradient-to-b from-amber-300 to-amber-600 text-ink-950 shadow-glow">
+              <Icon name={icons[i] ?? 'check'} class="size-6" strokeWidth={1.8} />
+            </span>
+            <span class:list={['font-display text-6xl font-extrabold tracking-tighter', dark ? 'text-white/[0.07]' : 'text-ink-900/[0.06]']}>0{i + 1}</span>
+          </div>
+          <h3 class:list={['mt-7 text-2xl font-bold', dark ? 'text-white' : 'text-ink-950']}>{s.title}</h3>
+          <p class:list={['mt-3 leading-relaxed', dark ? 'text-steel-300' : 'text-steel-500']}>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    </div>
+  </div>
+</section>
