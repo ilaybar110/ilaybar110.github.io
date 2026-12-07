@@ -478,7 +478,7 @@ function init() {
 
     const early = 1 - smooth(clamp(p / 0.05));
     cueEl.style.opacity = early.toFixed(3);
-    const skipO = 1 - smooth(clamp((p - 0.87) / 0.04));
+    const skipO = 1 - smooth(clamp((p - 0.79) / 0.05));
     skipEl.style.opacity = skipO.toFixed(3);
     skipEl.style.pointerEvents = skipO < 0.4 ? 'none' : '';
     railEl.style.transform = `scaleY(${clamp(p).toFixed(4)})`;

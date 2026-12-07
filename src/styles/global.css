@@ -583,7 +583,7 @@ html:not(.js) .menu-toggle { display: none; }
 .intro-active .mobile-callbar > div { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgb(11 18 32 / 0.94); }
 
 /* The scene (cream logo, garage, captions) rolls up like a door at the end, uncovering the navy stage. */
-.intro-lift { position: absolute; inset: 0; z-index: 1; will-change: transform; }
+.intro-lift { position: absolute; inset: 0; z-index: 1; will-change: transform; background: var(--color-ink-950); }
 .intro-lift::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--color-amber-400) 20%, var(--color-amber-300) 50%, var(--color-amber-400) 80%, transparent);
