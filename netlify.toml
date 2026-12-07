@@ -26,6 +26,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Scroll-intro video frames (unhashed file names, so cache for a week, not forever)
+[[headers]]
+  for = "/intro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
 # Keep the form confirmation page out of search results
 [[headers]]
   for = "/thank-you"

@@ -1,0 +1,86 @@
+---
+/**
+ * ScrollIntro — the opening of the home page.
+ *
+ * A full-screen "garage door opens" video that is scrubbed by scrolling: the section is
+ * ~5 screens tall, its stage is pinned (position: sticky), and src/scripts/scroll-intro.ts
+ * paints the matching video frame onto a canvas. At the end the picture fades into the
+ * dark navy of the home hero, which follows directly below.
+ *
+ * Frames come from public/intro/d (desktop, 192 frames) and public/intro/m (phones, 96
+ * frames); regenerate them with `npm run intro` (see scripts/build-intro-frames.mjs).
+ * If you change the frame counts, update data-count-d / data-count-m below.
+ *
+ * Without JS, with reduced motion, or on a data-saver connection there is no scrubbing:
+ * the section is one screen tall and just shows the first frame with the first caption.
+ * Everything here is decorative (aria-hidden) except the "Skip intro" link; the page's
+ * only <h1> is in Hero.astro.
+ */
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+<section
+  class="scroll-intro"
+  data-scroll-intro
+  data-base-d="/intro/d/"
+  data-count-d="192"
+  data-base-m="/intro/m/"
+  data-count-m="96"
+  data-ext="webp"
+>
+  <div class="intro-stage">
+    <!-- Poster = first frame: painted immediately (LCP) and the whole experience without JS. -->
+    <div class="intro-media" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 767px)" srcset="/intro/m/0001.webp" />
+        <img
+          class="intro-poster"
+          src="/intro/d/0001.webp"
+          alt=""
+          width="1280"
+          height="720"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <canvas class="intro-canvas" data-intro-canvas></canvas>
+    </div>
+
+    <div class="intro-scrim" aria-hidden="true"></div>
+
+    <!-- Captions fade in and out with the scroll position (see data-from / data-to). -->
+    <div class="intro-caps container-x" aria-hidden="true">
+      <div class="intro-cap" data-cap data-from="-0.12" data-to="0.27">
+        <p class="intro-eyebrow">{site.name} · {site.city}</p>
+        <p class="intro-title">Opening Doors.</p>
+      </div>
+      <div class="intro-cap" data-cap data-from="0.30" data-to="0.56">
+        <p class="intro-title"><span class="text-metal">Building Trust.</span></p>
+        <p class="intro-sub">Honest garage door repairs, explained before we start.</p>
+      </div>
+      <div class="intro-cap" data-cap data-from="0.59" data-to="0.86">
+        <p class="intro-eyebrow">Here when you need us</p>
+        <p class="intro-title">Fixed properly.</p>
+        <p class="intro-sub">{site.emergency.summary} · Same-day service when available</p>
+      </div>
+    </div>
+
+    <div class="intro-fade" data-intro-fade aria-hidden="true"></div>
+
+    <a href="#home-hero" class="intro-skip" data-intro-skip>
+      Skip intro <Icon name="arrow" class="size-4 rotate-90" />
+    </a>
+
+    <div class="intro-cue" data-intro-cue aria-hidden="true">
+      <span class="intro-cue-label">Scroll to open</span>
+      <span class="intro-cue-line"></span>
+      <span class="intro-load" data-intro-load></span>
+    </div>
+
+    <div class="intro-rail" aria-hidden="true"><span data-intro-rail></span></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/scroll-intro';
+</script>

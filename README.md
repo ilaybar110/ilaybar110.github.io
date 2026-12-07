@@ -76,3 +76,17 @@ Components use `<Logo>` (`src/components/Logo.astro`), which serves resized WebP
 never link the raw PNGs from pages. `public/logo.png` is kept only as the JSON-LD `logo` URL;
 `public/favicon.png` and `public/apple-touch-icon.png` are the browser icons. After changing the logo,
 run `npm run og` to rebuild the share image. Early concept work is archived in `design/logo-concepts/`.
+
+## Scroll intro (home page opening)
+
+The home page opens with a scroll-scrubbed video: as the visitor scrolls, the garage door
+rolls up frame by frame, then everything dissolves into the navy hero.
+
+- Component: `src/components/ScrollIntro.astro` (markup, captions) and `src/scripts/scroll-intro.ts` (engine).
+  Styles live in the "Scroll intro" block of `src/styles/global.css`. `Hero afterIntro` skips the old roll-up door.
+- Frames: `public/intro/d/` (192 frames, desktop) and `public/intro/m/` (96 frames, phones), generated from
+  `design/scrolling-intro/ScrollingVid.mp4`. To use a different video, replace that file and run `npm run intro`
+  (needs ffmpeg: on PATH, or `FFMPEG=/path/to/ffmpeg npm run intro`), then update `data-count-d` / `data-count-m` in `ScrollIntro.astro`.
+- Length of the scroll: `500svh` in global.css (`.js .scroll-intro:not(.is-static)`). Timing of captions: `data-from` / `data-to`
+  on each caption; where the video ends and the fade starts: the constants at the top of `scroll-intro.ts`.
+- Fallbacks: no JS, reduced-motion and data-saver visitors get a single static screen (first frame) and download none of the frames.

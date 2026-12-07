@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "og": "node scripts/build-og.mjs"
+    "og": "node scripts/build-og.mjs",
+    "intro": "node scripts/build-intro-frames.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

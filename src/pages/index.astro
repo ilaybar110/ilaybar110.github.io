@@ -2,6 +2,7 @@
 import { areaInline } from '../lib/text';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import ScrollIntro from "../components/ScrollIntro.astro";
 import TrustBar from '../components/TrustBar.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ServicesGrid from '../components/ServicesGrid.astro';
@@ -22,7 +23,8 @@ const pillars = [
 ];
 ---
 <BaseLayout title={title} description={description}>
-  <Hero />
+  <ScrollIntro />
+  <Hero afterIntro />
   <TrustBar />
 
   <!-- Services -->
