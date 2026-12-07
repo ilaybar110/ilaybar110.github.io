@@ -84,9 +84,13 @@ rolls up frame by frame, then everything dissolves into the navy hero.
 
 - Component: `src/components/ScrollIntro.astro` (markup, captions) and `src/scripts/scroll-intro.ts` (engine).
   Styles live in the "Scroll intro" block of `src/styles/global.css`. `Hero afterIntro` skips the old roll-up door.
-- Frames: `public/intro/d/` (192 frames, desktop) and `public/intro/m/` (96 frames, phones), generated from
-  `design/scrolling-intro/ScrollingVid.mp4`. To use a different video, replace that file and run `npm run intro`
-  (needs ffmpeg: on PATH, or `FFMPEG=/path/to/ffmpeg npm run intro`), then update `data-count-d` / `data-count-m` in `ScrollIntro.astro`.
-- Length of the scroll: `500svh` in global.css (`.js .scroll-intro:not(.is-static)`). Timing of captions: `data-from` / `data-to`
-  on each caption; where the video ends and the fade starts: the constants at the top of `scroll-intro.ts`.
+- Frames: `public/intro/{d,m}/g/` (garage clip: 163 desktop / 82 phone frames) and `public/intro/{d,m}/l/` (logo animation:
+  72 / 36 frames), generated from `design/scrolling-intro/ScrollingVid.mp4` and `LogoAnimation.mp4`. The tail of the garage
+  video (where it jumps backward) is cut at frame 162. To use different videos, replace those files and run `npm run intro`
+  (needs ffmpeg: on PATH, or `FFMPEG=/path/to/ffmpeg npm run intro`), then update the `data-g-*`, `data-l-*` and `data-x-*`
+  (garage frames, logo frames, crossfade frames) attributes in `ScrollIntro.astro`.
+- The logo animation is part of the same scroll timeline: as the camera enters the garage the scene crossfades into the logo
+  clip, which is scrubbed by scroll too, then the whole scene rolls up to reveal the hero.
+- Length of the scroll: `560svh` in global.css (`.js .scroll-intro:not(.is-static)`). Timing of captions: `data-from` / `data-to`
+  on each caption; where the video ends and the roll-up starts: the constants at the top of `scroll-intro.ts`.
 - Fallbacks: no JS, reduced-motion and data-saver visitors get a single static screen (first frame) and download none of the frames.
