@@ -1,17 +1,15 @@
 // Scroll-scrubbed video intro for the home page (see components/ScrollIntro.astro).
 //
-// One continuous timeline driven by the scroll position:
-//   1. the garage-door clip (frames 0..G-1): the door rolls up and the camera pushes inside,
-//   2. a crossfade (X frames) from the dim interior into the cream logo animation,
-//   3. the logo animation (frames 0..L-1) building "DR Garage",
-//   4. a hold on the finished logo, then the whole scene rolls up like a door, revealing the hero.
+// Two parts:
+//   A. The logo opener: on arrival a full-screen cream screen plays the 3 s logo animation by itself
+//      (no scrolling, no header). When it ends the logo shrinks and flies to the header logo.
+//   B. The scroll intro: scrolling scrubs the garage-door clip (the door rolls up, the camera pushes
+//      inside); at the end the whole scene rolls up like a door to reveal the hero.
 //
 // How it stays smooth and sharp:
 //  * Scroll position -> target progress; the shown progress eases toward it (time-based, so it
 //    feels the same at 60 and 120 Hz) instead of jumping with every wheel tick.
 //  * Between two source frames we cross-blend, so the motion is continuous rather than 24 steps/s.
-//  * Each clip has its own canvas; the garage -> logo dissolve is a plain CSS opacity change, so the
-//    GPU does the blend.
 //  * Frames are downloaded as small WebP blobs (coarse-to-fine, so scrubbing works while loading)
 //    but only a window around the current frame is decoded to ImageBitmaps off the main thread;
 //    the rest is released. That keeps memory around 100-150 MB instead of ~1 GB.
@@ -23,11 +21,15 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // Where things happen along the section's scroll (0 = top, 1 = unpinned).
 const VIDEO_START = 0.015; // hold the first frame for a beat
-const VIDEO_END = 0.86; // finished logo reached here...
+const VIDEO_END = 0.86; // last frame of the garage clip reached here...
 const LIFT_START = 0.9; // ...hold it, then roll the scene up
 const LIFT_END = 0.99;
 const EASE = 9; // higher = snappier follow
 const CREAM = '#f3f0e3'; // the logo clip's background colour
+const OPENER_MS = 3000; // length of the logo animation
+let openerPlayed = false; // once per visit (a full page load), not on every trip back to Home
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const nextFrame = () => new Promise<number>((r) => requestAnimationFrame(r));
 
 // Compressed frames survive client-side page changes (back to Home needs no re-download).
 const blobCache = new Map<string, Blob>();
@@ -44,6 +46,7 @@ interface Track {
   id: string;
   blobs: Array<Blob | undefined>;
   url: (i: number) => string;
+  decoded: (i: number) => boolean;
   manage: (center: number, dir: number) => void;
   release: () => void;
   render: (f: number) => void;
@@ -59,9 +62,11 @@ function init() {
   if (!root) return;
   const stage = root.querySelector<HTMLElement>('.intro-stage')!;
   const canvasG = root.querySelector<HTMLCanvasElement>('[data-intro-canvas]')!;
-  const canvasL = root.querySelector<HTMLCanvasElement>('[data-intro-canvas-logo]')!;
   const lift = root.querySelector<HTMLElement>('[data-intro-lift]')!;
-  const cream = root.querySelector<HTMLElement>('[data-intro-cream]')!;
+  const html = document.documentElement;
+  const openerEl = document.querySelector<HTMLElement>('[data-logo-opener]');
+  const canvasL = openerEl?.querySelector<HTMLCanvasElement>('canvas') ?? null;
+  const openerBg = openerEl?.querySelector<HTMLElement>('.logo-opener-bg') ?? null;
   const caps = [...root.querySelectorAll<HTMLElement>('[data-cap]')].map((el) => ({
     el,
     from: parseFloat(el.dataset.from || '0'),
@@ -74,6 +79,8 @@ function init() {
 
   if (reduced() || saveData() || !canvasG.getContext || !('createImageBitmap' in window)) {
     root.classList.add('is-static');
+    html.classList.remove('opener-pending');
+    if (openerEl) openerEl.hidden = true;
     return;
   }
   root.classList.remove('is-static');
@@ -84,8 +91,12 @@ function init() {
   const ext = root.dataset.ext || 'webp';
   const G = parseInt(root.dataset[`g${k}`]!, 10); // garage frames
   const L = parseInt(root.dataset[`l${k}`]!, 10); // logo frames
-  const X = parseInt(root.dataset[`x${k}`]!, 10); // frames of crossfade overlap
-  const T = G + L - X; // length of the whole timeline, in frames
+  // The opener plays on a full page load of the home page (not on client-side trips back to it).
+  const willOpen = !!(openerEl && canvasL && !openerPlayed && html.classList.contains('opener-pending') && !location.hash);
+  if (!willOpen) {
+    html.classList.remove('opener-pending');
+    if (openerEl) openerEl.hidden = true;
+  }
 
   let dead = false;
   const abort = new AbortController();
@@ -166,6 +177,7 @@ function init() {
       id: opts.id,
       blobs,
       url,
+      decoded: (i) => bitmaps.has(i),
       manage(center, dir) {
         const lo = center - (dir < 0 ? ahead : behind);
         const hi = center + (dir < 0 ? behind : ahead);
@@ -230,72 +242,197 @@ function init() {
     n: G, id: 'g', canvas: canvasG, ahead: 20, behind: 8, maxW: 1280, fit: () => 'cover',
     onFirstDraw: () => root.classList.add('is-ready'),
   });
-  // The logo is always fitted whole (never cropped) on a cream fill that matches its background,
-  // so it keeps clear of the header and works on any screen shape.
-  const logo = makeTrack({
-    n: L, id: 'l', canvas: canvasL, ahead: 10, behind: 4, maxW: 1920,
-    fit: () => 'contain', fill: CREAM,
-  });
-  const tracks = [garage, logo];
+  // The logo is always fitted whole (never cropped) on a cream fill that matches its background.
+  const logo = willOpen
+    ? makeTrack({ n: L, id: 'l', canvas: canvasL!, ahead: 10, behind: 4, maxW: 1920, fit: () => 'contain', fill: CREAM })
+    : null;
+  const tracks = [garage, ...(logo ? [logo] : [])];
 
-  /* ---------- Download: coarse-to-fine so any scroll position has a nearby frame early ---------- */
-  const jobs: Array<[Track, number]> = [];
-  const queued = new Set<string>();
-  const enqueue = (tr: Track, i: number) => {
-    const key = `${tr.id}${i}`;
-    if (!queued.has(key)) (queued.add(key), jobs.push([tr, i]));
-  };
-  for (const stride of [16, 8, 4, 2, 1]) {
-    for (const tr of tracks) {
-      for (let i = 0; i < tr.n; i += stride) enqueue(tr, i);
-      if (stride === 16) enqueue(tr, tr.n - 1);
+  /* ---------- Download ---------- */
+  async function load(tr: Track, i: number) {
+    const url = tr.url(i);
+    try {
+      let b = blobCache.get(url);
+      if (!b) {
+        const res = await fetch(url, { signal: abort.signal });
+        if (!res.ok) throw new Error(String(res.status));
+        b = await res.blob();
+        blobCache.set(url, b);
+      }
+      tr.blobs[i] = b;
+      tr.markDirty();
+    } catch {
+      /* a missing frame is bridged by its neighbours */
     }
   }
+  async function runJobs(list: Array<[Track, number]>, count: number, tick?: () => void) {
+    let next = 0;
+    const w = async () => {
+      while (!dead && next < list.length) {
+        const [tr, i] = list[next++];
+        await load(tr, i);
+        tick?.();
+      }
+    };
+    await Promise.all(Array.from({ length: count }, w));
+  }
+
+  // Garage frames: coarse-to-fine so any scroll position has a nearby frame early.
+  const jobs: Array<[Track, number]> = [];
+  const queued = new Set<number>();
+  for (const stride of [16, 8, 4, 2, 1]) {
+    for (let i = 0; i < G; i += stride) if (!queued.has(i)) (queued.add(i), jobs.push([garage, i]));
+    if (stride === 16 && !queued.has(G - 1)) (queued.add(G - 1), jobs.push([garage, G - 1]));
+  }
   const totalJobs = jobs.length;
-  let next = 0;
   const setLoad = () => {
     loadEl.style.setProperty('--load', String(fetched / totalJobs));
     if (fetched >= totalJobs) loadEl.setAttribute('data-done', '');
   };
-  async function worker() {
-    while (!dead && next < jobs.length) {
-      const [tr, i] = jobs[next++];
-      const url = tr.url(i);
-      try {
-        let b = blobCache.get(url);
-        if (!b) {
-          const res = await fetch(url, { signal: abort.signal });
-          if (!res.ok) throw new Error(String(res.status));
-          b = await res.blob();
-          blobCache.set(url, b);
-        }
-        tr.blobs[i] = b;
-        tr.markDirty();
-      } catch {
-        if (dead) return;
-      }
-      fetched++;
-      setLoad();
-    }
-  }
   setLoad();
 
   // Start downloading only once the page itself has loaded and the browser is idle (keeps the
-  // first paint and Lighthouse-style metrics clean) - or immediately if the visitor scrolls first.
+  // first paint clean) - or immediately if the visitor scrolls first. With the opener, it starts
+  // as soon as the logo animation is ready to play.
   let started = false;
   const begin = () => {
     if (started || dead) return;
     started = true;
     removeEventListener('scroll', begin);
-    for (let w = 0; w < 4; w++) void worker();
+    void runJobs(jobs, 4, () => (fetched++, setLoad()));
   };
   const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(begin, { timeout: 2500 }) : void setTimeout(begin, 600));
-  if (document.readyState === 'complete') whenIdle();
-  else addEventListener('load', whenIdle, { once: true });
-  addEventListener('scroll', begin, { passive: true, once: true });
+  if (!willOpen) {
+    if (document.readyState === 'complete') whenIdle();
+    else addEventListener('load', whenIdle, { once: true });
+    addEventListener('scroll', begin, { passive: true, once: true });
+  }
 
-  const onResizeFit = () => logo.markDirty();
-  addEventListener('resize', onResizeFit);
+  /* ---------- Logo opener ---------- */
+  // Bounding box (0..1) of the non-cream "ink" of an image/canvas.
+  function inkBox(src: CanvasImageSource, sw: number, sh: number) {
+    const W = 256;
+    const H = Math.max(1, Math.round((W * sh) / Math.max(1, sw)));
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    if (!x) return null;
+    x.drawImage(src, 0, 0, W, H);
+    let d: Uint8ClampedArray;
+    try {
+      d = x.getImageData(0, 0, W, H).data;
+    } catch {
+      return null;
+    }
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) {
+      for (let xx = 0; xx < W; xx++) {
+        const o = (y * W + xx) * 4;
+        if (d[o + 3] > 40 && Math.abs(d[o] - 243) + Math.abs(d[o + 1] - 240) + Math.abs(d[o + 2] - 227) > 60) {
+          if (xx < x0) x0 = xx;
+          if (xx > x1) x1 = xx;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return null;
+    return { x: x0 / W, y: y0 / H, w: (x1 - x0 + 1) / W, h: (y1 - y0 + 1) / H };
+  }
+
+  const anims: Animation[] = [];
+  const finishOpener = () => {
+    html.classList.remove('opener-pending', 'opener-active', 'opener-lock');
+    if (openerEl) openerEl.hidden = true;
+    logo?.close();
+  };
+
+  async function playOpener() {
+    const lg = logo!;
+    const el = openerEl!;
+    openerPlayed = true;
+    html.classList.add('opener-lock', 'opener-active');
+    scrollTo(0, 0);
+    el.classList.add('is-running');
+
+    // 1. get the frames (give up waiting after 5 s and play with what we have)
+    await Promise.race([runJobs(Array.from({ length: L }, (_, i) => [lg, i] as [Track, number]), 6), sleep(5000)]);
+    const t0 = performance.now();
+    while (!dead && !lg.decoded(0) && performance.now() - t0 < 2000) {
+      lg.manage(0, 1);
+      await nextFrame();
+    }
+    if (dead) return;
+    if (!lg.decoded(0)) return finishOpener(); // nothing to show: skip straight to the page
+    begin();
+
+    // 2. play the animation in real time
+    const start = performance.now();
+    for (;;) {
+      const now = await nextFrame();
+      if (dead) return;
+      const f = clamp((now - start) / OPENER_MS) * (L - 1);
+      lg.manage(Math.floor(f), 1);
+      lg.render(f);
+      if (f >= L - 1) break;
+    }
+    // make sure the final frame is really on screen, then hold on it for a beat
+    for (let n = 0; n < 30 && !lg.decoded(L - 1); n++) {
+      lg.manage(L - 1, 1);
+      lg.render(L - 1);
+      await nextFrame();
+    }
+    lg.render(L - 1);
+    await sleep(450);
+    if (dead) return;
+
+    // 3. shrink the logo into the header logo
+    const cv = canvasL!;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const from = inkBox(cv, cv.width, cv.height);
+    const hImg = document.querySelector<HTMLImageElement>('#site-header a[aria-label] img');
+    const hr = hImg?.getBoundingClientRect();
+    if (!from || !hImg || !hr || hr.width < 4) {
+      // can't work out where to fly: simple fade
+      anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease', fill: 'forwards' }));
+      html.classList.remove('opener-active');
+      await sleep(600);
+      return finishOpener();
+    }
+    const hInk = hImg.complete && hImg.naturalWidth ? inkBox(hImg, hImg.naturalWidth, hImg.naturalHeight) : null;
+    const tx0 = hr.left + (hInk ? hInk.x : 0) * hr.width;
+    const ty0 = hr.top + (hInk ? hInk.y : 0) * hr.height;
+    const tw = (hInk ? hInk.w : 1) * hr.width;
+    const th = (hInk ? hInk.h : 1) * hr.height;
+    const bx = from.x * vw, by = from.y * vh, bw = from.w * vw, bh = from.h * vh;
+    const s = Math.min(tw / bw, th / bh);
+    const px = (tx0 + tw / 2) - (bx + bw / 2) * s;
+    const py = (ty0 + th / 2) - (by + bh / 2) * s;
+    // crop the canvas to the logo (plus a little margin) so the cream edges do not travel with it
+    const pad = Math.max(bw, bh) * 0.02;
+    const top = Math.max(0, by - pad), left = Math.max(0, bx - pad);
+    const right = Math.max(0, vw - (bx + bw + pad)), bottom = Math.max(0, vh - (by + bh + pad));
+    const ease = 'cubic-bezier(0.7, 0, 0.2, 1)';
+    const D = 1100;
+    anims.push(
+      cv.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px)', opacity: 1 },
+          { transform: `translate(${px}px, ${py}px) scale(${s})`, clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px)`, opacity: 1, offset: 0.82 },
+          { transform: `translate(${px}px, ${py}px) scale(${s})`, clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px)`, opacity: 0 },
+        ],
+        { duration: D, easing: ease, fill: 'forwards' },
+      ),
+      openerBg!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, delay: 250, easing: 'ease', fill: 'forwards' }),
+    );
+    await sleep(420);
+    html.classList.remove('opener-active'); // header + call bar fade in
+    await sleep(D - 420);
+    finishOpener();
+  }
+  if (willOpen) void playOpener();
 
   /* ---------- Scroll -> progress -> pixels ---------- */
   const progressNow = () => {
@@ -313,29 +450,11 @@ function init() {
 
   function apply(p: number) {
     const v = clamp((p - VIDEO_START) / (VIDEO_END - VIDEO_START));
-    const t = v * (T - 1); // position on the timeline, in frames
+    const t = v * (G - 1); // garage frame
     if (Math.abs(t - prevT) > 0.01) dir = Math.sign(t - prevT);
     prevT = t;
-    const gf = Math.min(t, G - 1); // garage frame
-    const lf = t - (G - X); // logo frame (negative until the logo starts to fade in)
-    const alphaL = lf <= 0 ? 0 : smooth(clamp(lf / Math.max(1, X - 1)));
-
-    // garage layer: only while it is (at least partly) visible
-    if (alphaL < 1) {
-      garage.manage(Math.floor(gf), dir);
-      garage.render(gf);
-      canvasG.style.visibility = '';
-    } else {
-      garage.release();
-      canvasG.style.visibility = 'hidden';
-    }
-    // logo layer: prepare a little before it appears, and release when far from it
-    if (lf > -30) {
-      logo.manage(clamp(Math.floor(lf), 0, L - 1), dir);
-      if (lf > -1) logo.render(clamp(lf, 0, L - 1));
-    } else logo.release();
-    canvasL.style.opacity = alphaL.toFixed(3);
-    cream.style.opacity = alphaL.toFixed(3);
+    garage.manage(Math.floor(t), dir);
+    garage.render(t);
 
     // slow push-in while the camera moves
     canvasG.style.transform = `scale(${(1 + 0.07 * smooth(clamp(t / (G - 1)))).toFixed(4)})`;
@@ -350,7 +469,7 @@ function init() {
       c.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
     }
 
-    // the finished logo scene rolls up like a garage door, uncovering the navy hero
+    // the scene rolls up like a garage door, uncovering the navy hero
     const e = smooth(clamp((p - LIFT_START) / (LIFT_END - LIFT_START)));
     lift.style.transform = e > 0 ? `translate3d(0, ${(-e * 100).toFixed(3)}%, 0)` : '';
     lift.style.setProperty('--glow', (Math.min(1, e * 8) * (1 - clamp((e - 0.9) / 0.1))).toFixed(3));
@@ -409,7 +528,9 @@ function init() {
     cancelAnimationFrame(raf);
     removeEventListener('scroll', begin);
     removeEventListener('load', whenIdle);
-    removeEventListener('resize', onResizeFit);
+    anims.forEach((a) => a.cancel());
+    if (openerEl && !openerEl.hidden && !html.classList.contains('opener-pending')) openerEl.hidden = true;
+    html.classList.remove('opener-lock', 'opener-active');
     io.disconnect();
     skipEl.removeEventListener('click', onSkip);
     document.documentElement.classList.remove('intro-active');

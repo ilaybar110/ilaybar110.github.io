@@ -104,6 +104,7 @@ const business = {
       (function () {
         var r = document.documentElement;
         r.classList.add('js');
+        r.classList.add('opener-pending'); // home page: play the logo opener once per page load
         document.addEventListener('astro:after-swap', function () { r.classList.add('js'); });
       })();
     </script>

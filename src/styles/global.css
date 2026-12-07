@@ -535,7 +535,7 @@ html:not(.js) .menu-toggle { display: none; }
 .scroll-intro { position: relative; height: 100svh; min-height: 32rem; background: var(--color-ink-950); }
 @media (prefers-reduced-motion: no-preference) {
   /* ~5 screens of scrolling = the 8 s video; JS adds .is-static to opt out. */
-  .js .scroll-intro:not(.is-static) { height: 560svh; }
+  .js .scroll-intro:not(.is-static) { height: 470svh; }
 }
 #home-hero { scroll-margin-top: -6rem; } /* "Skip intro" lands flush; cancels the header scroll-padding */
 .intro-stage { position: sticky; top: 0; height: 100svh; min-height: 32rem; overflow: hidden; isolation: isolate; background: var(--color-ink-950); }
@@ -543,8 +543,7 @@ html:not(.js) .menu-toggle { display: none; }
 .intro-media { position: absolute; inset: 0; }
 .intro-poster, .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro-canvas { opacity: 0; will-change: transform; transform-origin: 50% 55%; }
-.intro-canvas-logo { will-change: opacity; transform: none; }
-.scroll-intro.is-ready .intro-canvas:not(.intro-canvas-logo) { opacity: 1; }
+.scroll-intro.is-ready .intro-canvas { opacity: 1; }
 
 /* Legibility scrims over the bright footage (landscape) */
 .intro-scrim {
@@ -587,7 +586,20 @@ html:not(.js) .menu-toggle { display: none; }
   box-shadow: 0 0 60px 10px rgb(242 154 31 / 0.45), 0 0 14px 2px rgb(255 210 122 / 0.6);
   opacity: var(--glow, 0);
 }
-.intro-cream { position: absolute; inset: 0; background: #f3f0e3; opacity: 0; }
+/* Logo opener: a full-screen cream screen that plays the logo animation, then flies it to the header. */
+.logo-opener { display: none; position: fixed; inset: 0; z-index: 100; }
+.js.opener-pending .logo-opener { display: block; animation: opener-failsafe 0.01s 14s forwards; }
+.js.opener-pending .logo-opener.is-running { animation: none; }
+.logo-opener[hidden] { display: none !important; }
+.logo-opener-bg { position: absolute; inset: 0; background: #f3f0e3; }
+.logo-opener canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform, opacity; }
+@keyframes opener-failsafe { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .logo-opener { display: none !important; } }
+html.opener-lock { overflow: hidden; }
+.site-header, .mobile-callbar { transition-property: transform, opacity; }
+.opener-active .site-header, .opener-active .mobile-callbar { opacity: 0; }
+.mobile-callbar { transition-duration: 0.6s; }
+.site-header { transition-duration: 0.5s, 0.6s; }
 
 .intro-skip {
   position: absolute; z-index: 5; top: 6.25rem; right: max(1rem, calc((100vw - 80rem) / 2 + 2rem));

@@ -2,18 +2,17 @@
 /**
  * ScrollIntro — the opening of the home page.
  *
- * A full-screen "garage door opens" film that is scrubbed by scrolling: the section is
- * ~5.6 screens tall, its stage is pinned (position: sticky), and src/scripts/scroll-intro.ts
- * paints the matching frame onto canvases. The story, in scroll order:
+ * Two parts. First the logo opener (the cream screen above): on a full page load the 3-second
+ * logo animation (LogoAnimation, 72 frames) plays on its own, then the logo shrinks into the
+ * header logo. Then the scroll intro: a full-screen "garage door opens" film that is scrubbed
+ * by scrolling. The section is ~4.7 screens tall, its stage is pinned (position: sticky), and
+ * src/scripts/scroll-intro.ts paints the matching frame onto a canvas:
  *   1. the door rolls up and the camera pushes into the garage (ScrollingVid, 163 frames),
- *   2. the interior dissolves into the cream logo animation (LogoAnimation, 72 frames),
- *   3. the finished logo holds, then the whole scene rolls up like a door to reveal the
- *      navy home hero that follows directly below.
+ *   2. the whole scene rolls up like a door to reveal the navy home hero right below.
  *
  * Frames come from public/intro/{d,m}/{g,l}/ (d = desktop, m = phones; g = garage, l = logo);
  * regenerate them with `npm run intro` (see scripts/build-intro-frames.mjs).
- * If you change the frame counts, update the data-g-* / data-l-* / data-x-* attributes below
- * (x = frames of overlap while the garage dissolves into the logo).
+ * If you change the frame counts, update the data-g-* / data-l-* attributes below.
  *
  * Without JS, with reduced motion, or on a data-saver connection there is no scrubbing:
  * the section is one screen tall and just shows the first frame with the first caption.
@@ -23,6 +22,12 @@
 import { site } from '../data/site';
 import Icon from './Icon.astro';
 ---
+<!-- Logo opener: plays first, on its own, then shrinks into the header logo (scripts/scroll-intro.ts). -->
+<div class="logo-opener" data-logo-opener aria-hidden="true">
+  <div class="logo-opener-bg"></div>
+  <canvas></canvas>
+</div>
+
 <section
   class="scroll-intro"
   data-scroll-intro
@@ -30,17 +35,13 @@ import Icon from './Icon.astro';
   data-base-m="/intro/m/"
   data-g-d="163"
   data-l-d="72"
-  data-x-d="22"
   data-g-m="82"
   data-l-m="36"
-  data-x-m="11"
   data-ext="webp"
 >
   <div class="intro-stage">
     <!-- Everything that moves with the scene; rolled up at the end (see .intro-lift). -->
     <div class="intro-lift" data-intro-lift>
-      <div class="intro-cream" data-intro-cream aria-hidden="true"></div>
-
       <div class="intro-media" aria-hidden="true">
         <!-- Poster = first frame: painted immediately (LCP) and the whole experience without JS. -->
         <picture>
@@ -56,22 +57,20 @@ import Icon from './Icon.astro';
           />
         </picture>
         <canvas class="intro-canvas" data-intro-canvas></canvas>
-        <!-- readability scrim sits between the clips so the cream logo is never dimmed -->
         <div class="intro-scrim"></div>
-        <canvas class="intro-canvas intro-canvas-logo" data-intro-canvas-logo></canvas>
       </div>
 
       <!-- Captions fade in and out with the scroll position (see data-from / data-to). -->
       <div class="intro-caps container-x" aria-hidden="true">
-        <div class="intro-cap" data-cap data-from="-0.12" data-to="0.2">
+        <div class="intro-cap" data-cap data-from="-0.12" data-to="0.26">
           <p class="intro-eyebrow">{site.name} · {site.city}</p>
           <p class="intro-title">Opening Doors.</p>
         </div>
-        <div class="intro-cap" data-cap data-from="0.22" data-to="0.4">
+        <div class="intro-cap" data-cap data-from="0.29" data-to="0.51">
           <p class="intro-title"><span class="text-metal">Building Trust.</span></p>
           <p class="intro-sub">Honest garage door repairs, explained before we start.</p>
         </div>
-        <div class="intro-cap" data-cap data-from="0.41" data-to="0.575">
+        <div class="intro-cap" data-cap data-from="0.54" data-to="0.76">
           <p class="intro-eyebrow">Here when you need us</p>
           <p class="intro-title">Fixed properly.</p>
           <p class="intro-sub">{site.emergency.summary} · Same-day service when available</p>
