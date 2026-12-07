@@ -21,9 +21,9 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // Where things happen along the section's scroll (0 = top, 1 = unpinned).
 const VIDEO_START = 0.015; // hold the first frame for a beat
-const VIDEO_END = 0.86; // last frame of the garage clip reached here...
-const LIFT_START = 0.9; // ...hold it, then roll the scene up
-const LIFT_END = 0.99;
+const VIDEO_END = 0.82; // last frame of the garage clip reached here...
+const LIFT_START = 0.86; // ...hold it, then roll the scene up
+const LIFT_END = 1;
 const EASE = 9; // higher = snappier follow
 const CREAM = '#f3f0e3'; // the logo clip's background colour
 const OPENER_MS = 3000; // length of the logo animation
@@ -113,6 +113,7 @@ function init() {
     maxW: number;
     fit: () => Fit;
     fill?: string;
+    zoom?: number; // <1 draws the frame smaller than the canvas
     onFirstDraw?: () => void;
   }): Track {
     const { n, canvas, ahead, behind, maxW } = opts;
@@ -165,7 +166,7 @@ function init() {
 
     const paint = (bm: ImageBitmap, alpha: number) => {
       const fit = opts.fit();
-      const s = fit === 'cover' ? Math.max(cw / bm.width, ch / bm.height) : Math.min(cw / bm.width, ch / bm.height);
+      const s = (fit === 'cover' ? Math.max(cw / bm.width, ch / bm.height) : Math.min(cw / bm.width, ch / bm.height)) * (opts.zoom ?? 1);
       const w = bm.width * s;
       const h = bm.height * s;
       ctx.globalAlpha = alpha;
@@ -244,7 +245,7 @@ function init() {
   });
   // The logo is always fitted whole (never cropped) on a cream fill that matches its background.
   const logo = willOpen
-    ? makeTrack({ n: L, id: 'l', canvas: canvasL!, ahead: 10, behind: 4, maxW: 1920, fit: () => 'contain', fill: CREAM })
+    ? makeTrack({ n: L, id: 'l', canvas: canvasL!, ahead: 10, behind: 4, maxW: 1920, fit: () => 'contain', fill: CREAM, zoom: phone ? 0.9 : 0.74 })
     : null;
   const tracks = [garage, ...(logo ? [logo] : [])];
 
@@ -472,6 +473,7 @@ function init() {
     // the scene rolls up like a garage door, uncovering the navy hero
     const e = smooth(clamp((p - LIFT_START) / (LIFT_END - LIFT_START)));
     lift.style.transform = e > 0 ? `translate3d(0, ${(-e * 100).toFixed(3)}%, 0)` : '';
+    stage.style.visibility = e >= 1 ? 'hidden' : '';
     lift.style.setProperty('--glow', (Math.min(1, e * 8) * (1 - clamp((e - 0.9) / 0.1))).toFixed(3));
 
     const early = 1 - smooth(clamp(p / 0.05));
